@@ -1,0 +1,260 @@
+/* Admin-only styles. Reuses the design tokens and base styles from ../styles.css. */
+
+.admin-main {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 46rem;
+  padding-block: 2.5rem 5rem;
+}
+
+.admin-badge {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.panel {
+  padding: clamp(1.25rem, 4vw, 2rem);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.panel h1 {
+  font-size: 1.5rem;
+}
+
+.panel h2 {
+  font-size: 1.15rem;
+  margin-bottom: 0.75rem;
+}
+
+.stack {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+label {
+  display: grid;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+label .muted {
+  font-weight: 400;
+}
+
+input[type="text"],
+input[type="url"],
+input[type="password"] {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: inherit;
+  font-size: 0.95rem;
+}
+
+input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+}
+
+.help {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.help summary {
+  cursor: pointer;
+  color: var(--text);
+}
+
+.help ol {
+  margin: 0.6rem 0 0;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: 0.3rem;
+}
+
+/* ---- Toolbar ---------------------------------------------------------- */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.repo-info {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.repo-info .muted {
+  margin-inline: 0.35rem;
+}
+
+.toolbar-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* ---- Project list ----------------------------------------------------- */
+.list-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 1rem;
+  margin-top: 1.75rem;
+}
+
+.list-header h2 {
+  margin: 0;
+}
+
+.list-header p {
+  margin: 0;
+}
+
+.admin-list {
+  display: grid;
+  gap: 0.6rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 1rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.admin-item p {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.admin-item .tags {
+  margin-top: 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.admin-item-actions {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.35rem;
+}
+
+.admin-item-actions button {
+  padding: 0.2rem 0.5rem;
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.admin-item-actions button:hover:not(:disabled) {
+  color: var(--text);
+  border-color: var(--muted);
+}
+
+.admin-item-actions button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.admin-item-actions button[data-action="delete"]:hover {
+  color: #dc2626;
+  border-color: #dc2626;
+}
+
+/* ---- Save bar --------------------------------------------------------- */
+.save-bar {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+  padding: 1rem 0;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+}
+
+.save-bar .commit {
+  flex: 1 1 16rem;
+}
+
+.save-bar .status {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+/* ---- Status messages -------------------------------------------------- */
+.status {
+  min-height: 1.4em;
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.status[data-kind="error"] {
+  color: #b91c1c;
+}
+
+.status[data-kind="success"] {
+  color: #15803d;
+}
+
+@media (prefers-color-scheme: dark) {
+  .status[data-kind="error"] {
+    color: #ff8a8a;
+  }
+
+  .status[data-kind="success"] {
+    color: #6ee7a0;
+  }
+}
+
+@media (max-width: 34rem) {
+  .admin-item {
+    flex-direction: column;
+  }
+
+  .admin-item-actions {
+    justify-content: flex-start;
+  }
+}

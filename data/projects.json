@@ -1,0 +1,23 @@
+[
+  {
+    "title": "Project One",
+    "description": "A one-line description of what it does and why it matters.",
+    "tags": ["HTML", "CSS", "JavaScript"],
+    "url": "",
+    "repo": ""
+  },
+  {
+    "title": "Project Two",
+    "description": "A one-line description of what it does and why it matters.",
+    "tags": ["TypeScript", "Node.js"],
+    "url": "",
+    "repo": ""
+  },
+  {
+    "title": "Project Three",
+    "description": "A one-line description of what it does and why it matters.",
+    "tags": ["Python", "Data"],
+    "url": "",
+    "repo": ""
+  }
+]

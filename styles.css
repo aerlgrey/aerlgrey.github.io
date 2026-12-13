@@ -257,6 +257,34 @@ a:hover {
   opacity: 0.85;
 }
 
+.card-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  margin-top: 1rem;
+  font-size: 0.85rem;
+}
+
+.card-links a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.card-links a:hover {
+  text-decoration: underline;
+}
+
+.empty-note {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.empty-note a {
+  color: var(--accent);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .card,
   .button {

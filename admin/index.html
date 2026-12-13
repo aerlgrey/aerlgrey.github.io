@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Project admin</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="../">Your Name</a>
+      <span class="admin-badge">Project admin</span>
+    </div>
+  </header>
+
+  <main class="container admin-main">
+    <!-- Connection -->
+    <section class="panel" id="connect-panel">
+      <h1>Connect to GitHub</h1>
+      <p class="muted">
+        This page edits <code>data/projects.json</code> in your repository. Everything runs
+        in your browser — there is no server and no account. Your token is stored only in
+        this browser until you sign out.
+      </p>
+
+      <form class="stack" id="connect-form">
+        <label>
+          GitHub token
+          <input id="token" type="password" autocomplete="off" spellcheck="false" required>
+        </label>
+
+        <details class="help">
+          <summary>Where do I get a token?</summary>
+          <ol>
+            <li>Open GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens.</li>
+            <li>Generate a new token and limit it to this repository.</li>
+            <li>Under repository permissions, set <strong>Contents</strong> to <strong>Read and write</strong>.</li>
+            <li>Copy the token and paste it above.</li>
+          </ol>
+        </details>
+
+        <label>
+          Repository
+          <input id="repo" type="text" spellcheck="false" autocomplete="off" placeholder="owner/repo">
+        </label>
+
+        <div>
+          <button class="button" type="submit">Connect</button>
+        </div>
+        <p class="status" id="connect-status" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <!-- Editor -->
+    <section class="panel" id="editor" hidden>
+      <div class="toolbar">
+        <p class="repo-info">
+          <span id="repo-label"></span>
+          <span class="muted">branch</span>
+          <strong id="branch-label"></strong>
+        </p>
+        <div class="toolbar-actions">
+          <button class="button button-ghost" type="button" id="reload">Reload</button>
+          <button class="button button-ghost" type="button" id="signout">Sign out</button>
+        </div>
+      </div>
+
+      <form class="stack" id="project-form" novalidate>
+        <h2 id="form-title">Add a project</h2>
+        <input type="hidden" id="editing-index" value="">
+
+        <label>
+          Title
+          <input id="title" type="text" required>
+        </label>
+
+        <label>
+          Description
+          <input id="description" type="text" required>
+        </label>
+
+        <label>
+          Tags <span class="muted">(comma separated)</span>
+          <input id="tags" type="text" placeholder="TypeScript, Node.js">
+        </label>
+
+        <label>
+          Live URL <span class="muted">(optional)</span>
+          <input id="url" type="url" placeholder="https://example.com">
+        </label>
+
+        <label>
+          Source URL <span class="muted">(optional)</span>
+          <input id="repo-url" type="url" placeholder="https://github.com/you/project">
+        </label>
+
+        <p class="status" id="form-error" role="alert"></p>
+
+        <div class="actions">
+          <button class="button" type="submit" id="submit-project">Add project</button>
+          <button class="button button-ghost" type="button" id="cancel-edit" hidden>Cancel</button>
+        </div>
+      </form>
+
+      <div class="list-header">
+        <h2>Projects <span class="muted" id="count"></span></h2>
+        <p class="muted">Order here is the order on the site.</p>
+      </div>
+
+      <ul class="admin-list" id="project-admin-list"></ul>
+      <p class="muted" id="list-empty" hidden>No projects yet.</p>
+
+      <div class="save-bar">
+        <label class="commit">
+          Commit message
+          <input id="commit-message" type="text" value="Update portfolio projects">
+        </label>
+        <button class="button" type="button" id="save" disabled>Save changes</button>
+        <p class="status" id="save-status" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+  </main>
+
+  <script src="admin.js"></script>
+</body>
+</html>
