@@ -1,32 +1,10 @@
-﻿[
+[
   {
-    "title": "GitGuilt",
-    "description": "A tool that nags me about the repos I abandoned. A joke, or a cry for help.",
-    "tags": ["Python", "CLI"],
+    "title": "Smart Statement | Robotic Process Automation Solution",
+    "description": "An RPA solution I developed during my internship at the Sarawak Economic Development Corporation (SEDC).",
+    "tags": ["RPA", "Automation"],
     "url": "",
     "repo": "",
-    "status": "active",
-    "started": "2026-02",
-    "lastTouched": "2026-11"
-  },
-  {
-    "title": "Is the water near me okay?",
-    "description": "A small IoT experiment to make local water readings visible — pH, turbidity, and the questions they raise.",
-    "tags": ["IoT", "Data", "Sensors"],
-    "url": "",
-    "repo": "",
-    "status": "reopened",
-    "started": "2026-06",
-    "lastTouched": "2026-12"
-  },
-  {
-    "title": "Code-mixing notes",
-    "description": "An NLP side project about how people here slide between Malay and English mid-sentence.",
-    "tags": ["NLP", "Python"],
-    "url": "",
-    "repo": "",
-    "status": "dormant",
-    "started": "2025-10",
-    "lastTouched": "2026-01"
+    "status": "active"
   }
 ]
