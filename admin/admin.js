@@ -1,12 +1,20 @@
-﻿// Browser-only project editor. Reads and writes data/projects.json through the GitHub
-// contents API using a token you provide; nothing leaves your browser except GitHub calls.
+﻿// Browser-only editor for data/projects.json and data/about.json. Reads and writes
+// both files through the GitHub contents API using a token you provide; nothing
+// leaves your browser except GitHub calls.
 
 const API = "https://api.github.com";
-const FILE_PATH = "data/projects.json";
+const PROJECT_PATH = "data/projects.json";
+const ABOUT_PATH = "data/about.json";
 const TOKEN_KEY = "portfolioAdminToken";
 const REPO_KEY = "portfolioAdminRepo";
 const FALLBACK_REPO = "aerlgrey/aerlgrey.github.io";
 const DEFAULT_COMMIT = "Update portfolio projects";
+const ABOUT_COMMIT = "Update The Person section";
+
+const FILES = {
+  projects: { path: PROJECT_PATH, commit: DEFAULT_COMMIT, label: "projects" },
+  about: { path: ABOUT_PATH, commit: ABOUT_COMMIT, label: "The Person section" },
+};
 
 const $ = (id) => document.getElementById(id);
 
@@ -21,6 +29,12 @@ const nodes = {
   branchLabel: $("branch-label"),
   reload: $("reload"),
   signout: $("signout"),
+
+  tabProjects: $("tab-projects"),
+  tabAbout: $("tab-about"),
+  panelProjects: $("panel-projects"),
+  panelAbout: $("panel-about"),
+
   form: $("project-form"),
   formTitle: $("form-title"),
   formError: $("form-error"),
@@ -38,6 +52,26 @@ const nodes = {
   list: $("project-admin-list"),
   listEmpty: $("list-empty"),
   count: $("count"),
+
+  aboutForm: $("about-form"),
+  aboutLead: $("about-lead"),
+  aboutClearLead: $("about-clear-lead"),
+  aboutLabelField: $("about-label-field"),
+  aboutEntryLabel: $("about-entry-label"),
+  aboutEntryText: $("about-entry-text"),
+  aboutEntryHint: $("about-entry-hint"),
+  aboutFormError: $("about-form-error"),
+  aboutSubmit: $("about-submit"),
+  aboutAddParagraph: $("about-add-paragraph"),
+  aboutAddMargin: $("about-add-margin"),
+  aboutCancel: $("about-cancel"),
+  aboutParagraphList: $("about-paragraph-list"),
+  aboutParagraphEmpty: $("about-paragraph-empty"),
+  aboutParagraphCount: $("about-paragraph-count"),
+  aboutMarginList: $("about-margin-list"),
+  aboutMarginEmpty: $("about-margin-empty"),
+  aboutMarginCount: $("about-margin-count"),
+
   save: $("save"),
   saveStatus: $("save-status"),
   commitMessage: $("commit-message"),
@@ -47,11 +81,24 @@ const state = {
   token: "",
   repo: "",
   branch: "main",
-  sha: null,
+  active: "projects",
+
   projects: [],
-  dirty: false,
-  editing: null,
-  loadError: null,
+  projectSha: null,
+  projectsDirty: false,
+  projectEditing: null,
+
+  about: normalizeAbout({}),
+  aboutSha: null,
+  aboutDirty: false,
+  aboutEditing: null,
+
+  loadErrors: { projects: null, about: null },
+  fileStatus: {
+    projects: { message: "", kind: "info" },
+    about: { message: "", kind: "info" },
+  },
+  commitMessages: { projects: DEFAULT_COMMIT, about: ABOUT_COMMIT },
 };
 
 /* ---- GitHub API ------------------------------------------------------- */
@@ -107,7 +154,7 @@ async function connect(event) {
 
   state.token = token;
   state.repo = repo;
-  setStatus(nodes.connectStatus, "Connectingâ€¦", "info");
+  setStatus(nodes.connectStatus, "Connecting…", "info");
   const button = nodes.connectForm.querySelector("button[type=submit]");
   button.disabled = true;
 
@@ -122,10 +169,10 @@ async function connect(event) {
     nodes.branchLabel.textContent = state.branch;
     nodes.connectPanel.hidden = true;
     nodes.editor.hidden = false;
-    nodes.commitMessage.value = DEFAULT_COMMIT;
+    nodes.commitMessage.value = state.commitMessages[state.active];
     setStatus(nodes.connectStatus, "", "info");
 
-    await loadProjects();
+    await loadAll();
   } catch (error) {
     state.token = "";
     setStatus(nodes.connectStatus, connectErrorMessage(error), "error");
@@ -139,7 +186,7 @@ function connectErrorMessage(error) {
     return "GitHub rejected that token. Check that it hasn't expired and that it belongs to this account.";
   }
   if (error.status === 403) {
-    return "GitHub refused the request â€” the token may be missing the Contents permission, or you hit a rate limit.";
+    return "GitHub refused the request — the token may be missing the Contents permission, or you hit a rate limit.";
   }
   if (error.status === 404) {
     return "Repository not found. Check the owner/repo spelling and the token's repository access.";
@@ -159,96 +206,176 @@ function guessRepo() {
 
 /* ---- Load and save ---------------------------------------------------- */
 
-async function loadProjects() {
-  state.loadError = null;
-  setStatus(nodes.saveStatus, "Loading projectsâ€¦", "info");
+async function loadAll() {
+  await loadFile("projects");
+  await loadFile("about");
+  render();
+}
+
+async function loadFile(key) {
+  const config = FILES[key];
+  state.loadErrors[key] = null;
+  setFileStatus(key, `Loading ${config.label}…`, "info");
 
   try {
     const file = await api(
-      `/repos/${state.repo}/contents/${FILE_PATH}?ref=${encodeURIComponent(state.branch)}`
+      `/repos/${state.repo}/contents/${config.path}?ref=${encodeURIComponent(state.branch)}`
     );
 
     if (Array.isArray(file)) {
-      throw new Error(`${FILE_PATH} is a folder, not a file.`);
+      throw new Error(`${config.path} is a folder, not a file.`);
     }
 
     const text = decodeBase64(file.content || "");
-    const parsed = text.trim() ? JSON.parse(text) : [];
+    const parsed = text.trim() ? JSON.parse(text) : key === "projects" ? [] : normalizeAbout({});
 
-    if (!Array.isArray(parsed)) {
-      throw new Error(`${FILE_PATH} must contain a JSON array of projects.`);
+    if (key === "projects") {
+      if (!Array.isArray(parsed)) {
+        throw new Error(`${config.path} must contain a JSON array of projects.`);
+      }
+      state.projects = parsed.map(normalizeProject);
+      state.projectSha = file.sha;
+      resetForm();
+    } else {
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+        throw new Error(`${config.path} must contain a JSON object.`);
+      }
+      state.about = normalizeAbout(parsed);
+      state.aboutSha = file.sha;
+      nodes.aboutLead.value = state.about.lead;
+      resetAboutForm();
     }
 
-    state.projects = parsed.map(normalizeProject);
-    state.sha = file.sha;
-    setStatus(nodes.saveStatus, "Loaded from GitHub.", "info");
+    setFileStatus(key, "Loaded from GitHub.", "info");
   } catch (error) {
     if (error.status === 404) {
       // The file doesn't exist yet; the first save will create it.
-      state.projects = [];
-      state.sha = null;
-      setStatus(
-        nodes.saveStatus,
-        `${FILE_PATH} doesn't exist yet â€” saving will create it.`,
-        "info"
-      );
+      if (key === "projects") {
+        state.projects = [];
+        state.projectSha = null;
+        resetForm();
+      } else {
+        state.about = normalizeAbout({});
+        state.aboutSha = null;
+        nodes.aboutLead.value = "";
+        resetAboutForm();
+      }
+      setFileStatus(key, `${config.path} doesn't exist yet — saving will create it.`, "info");
     } else {
-      state.loadError = error instanceof SyntaxError
-        ? `Could not parse ${FILE_PATH}. Fix the JSON on GitHub before editing here.`
-        : `Could not load projects: ${error.message}`;
-      setStatus(nodes.saveStatus, state.loadError, "error");
+      state.loadErrors[key] = error instanceof SyntaxError
+        ? `Could not parse ${config.path}. Fix the JSON on GitHub before editing here.`
+        : `Could not load ${config.label}: ${error.message}`;
+      setFileStatus(key, state.loadErrors[key], "error");
     }
   }
 
-  state.dirty = false;
-  state.editing = null;
-  resetForm();
+  setDirty(key, false);
   render();
 }
 
 async function save() {
-  if (!state.dirty || state.loadError) return;
+  const key = state.active;
+  if (!isDirty(key) || state.loadErrors[key]) return;
 
+  const config = FILES[key];
   nodes.save.disabled = true;
-  setStatus(nodes.saveStatus, "Savingâ€¦", "info");
+  setFileStatus(key, "Saving…", "info");
 
   const payload = {
-    message: nodes.commitMessage.value.trim() || DEFAULT_COMMIT,
-    content: encodeBase64(`${JSON.stringify(state.projects, null, 2)}\n`),
+    message: nodes.commitMessage.value.trim() || config.commit,
+    content: encodeBase64(`${JSON.stringify(serialize(key), null, 2)}\n`),
     branch: state.branch,
   };
-  if (state.sha) payload.sha = state.sha;
+  const sha = getSha(key);
+  if (sha) payload.sha = sha;
 
   try {
-    const result = await api(`/repos/${state.repo}/contents/${FILE_PATH}`, {
+    const result = await api(`/repos/${state.repo}/contents/${config.path}`, {
       method: "PUT",
       body: JSON.stringify(payload),
     });
 
-    state.sha = result.content.sha;
-    state.dirty = false;
-    nodes.commitMessage.value = DEFAULT_COMMIT;
+    setSha(key, result.content.sha);
+    setDirty(key, false);
+    state.commitMessages[key] = config.commit;
+    nodes.commitMessage.value = config.commit;
     render();
-    setStatus(nodes.saveStatus, "Saved to GitHub. The site updates in about a minute.", "success");
+    setFileStatus(key, "Saved to GitHub. The site updates in about a minute.", "success");
   } catch (error) {
     if (error.status === 409) {
-      setStatus(
-        nodes.saveStatus,
+      setFileStatus(
+        key,
         "The file changed on GitHub since you loaded it. Click Reload, then make your edits again.",
         "error"
       );
     } else if (error.status === 401 || error.status === 403) {
-      setStatus(nodes.saveStatus, "This token can't write to the repository. Check its Contents permission.", "error");
+      setFileStatus(key, "This token can't write to the repository. Check its Contents permission.", "error");
     } else {
-      setStatus(nodes.saveStatus, `Save failed: ${error.message}`, "error");
+      setFileStatus(key, `Save failed: ${error.message}`, "error");
     }
     render();
   }
+}
+
+/* ---- Shared state helpers --------------------------------------------- */
+
+function isDirty(key) {
+  return key === "projects" ? state.projectsDirty : state.aboutDirty;
+}
+
+function setDirty(key, value) {
+  if (key === "projects") state.projectsDirty = value;
+  else state.aboutDirty = value;
+}
+
+function getSha(key) {
+  return key === "projects" ? state.projectSha : state.aboutSha;
+}
+
+function setSha(key, value) {
+  if (key === "projects") state.projectSha = value;
+  else state.aboutSha = value;
+}
+
+function serialize(key) {
+  return key === "projects" ? state.projects : state.about;
+}
+
+function setFileStatus(key, message, kind) {
+  state.fileStatus[key] = { message, kind };
+  if (state.active === key) setStatus(nodes.saveStatus, message, kind);
+}
+
+function showActiveStatus() {
+  const current = state.fileStatus[state.active];
+  setStatus(nodes.saveStatus, current.message, current.kind);
+}
+
+function markDirty(key = state.active) {
+  setDirty(key, true);
+  render();
 }
 
 /* ---- Rendering -------------------------------------------------------- */
 
 function render() {
+  for (const key of ["projects", "about"]) {
+    const active = state.active === key;
+    const tab = key === "projects" ? nodes.tabProjects : nodes.tabAbout;
+    const panel = key === "projects" ? nodes.panelProjects : nodes.panelAbout;
+    tab.classList.toggle("is-active", active);
+    tab.classList.toggle("has-changes", isDirty(key));
+    tab.setAttribute("aria-selected", String(active));
+    panel.hidden = !active;
+  }
+
+  renderProjects();
+  renderAbout();
+
+  nodes.save.disabled = !isDirty(state.active) || Boolean(state.loadErrors[state.active]);
+}
+
+function renderProjects() {
   nodes.list.replaceChildren();
   state.projects.forEach((project, index) => {
     nodes.list.append(buildRow(project, index));
@@ -256,12 +383,43 @@ function render() {
 
   nodes.count.textContent = state.projects.length === 0 ? "" : `(${state.projects.length})`;
   nodes.listEmpty.hidden = state.projects.length > 0;
-  nodes.save.disabled = !state.dirty || Boolean(state.loadError);
 
-  const isEditing = state.editing !== null;
+  const isEditing = state.projectEditing !== null;
   nodes.formTitle.textContent = isEditing ? "Edit project" : "Add a project";
   nodes.submit.textContent = isEditing ? "Update project" : "Add project";
   nodes.cancel.hidden = !isEditing;
+}
+
+function renderAbout() {
+  nodes.aboutParagraphList.replaceChildren();
+  state.about.paragraphs.forEach((paragraph, index) => {
+    nodes.aboutParagraphList.append(buildAboutRow("paragraph", paragraph, index));
+  });
+  nodes.aboutParagraphCount.textContent = state.about.paragraphs.length === 0
+    ? ""
+    : `(${state.about.paragraphs.length})`;
+  nodes.aboutParagraphEmpty.hidden = state.about.paragraphs.length > 0;
+
+  nodes.aboutMarginList.replaceChildren();
+  state.about.marginNotes.forEach((note, index) => {
+    nodes.aboutMarginList.append(buildAboutRow("margin", note, index));
+  });
+  nodes.aboutMarginCount.textContent = state.about.marginNotes.length === 0
+    ? ""
+    : `(${state.about.marginNotes.length})`;
+  nodes.aboutMarginEmpty.hidden = state.about.marginNotes.length > 0;
+
+  const editing = state.aboutEditing;
+  const kind = editing?.kind || "paragraph";
+  const isNew = !editing || editing.index === null;
+  nodes.aboutLabelField.hidden = kind !== "margin";
+  nodes.aboutEntryHint.textContent = isNew
+    ? kind === "margin" ? "(new margin note)" : "(new paragraph)"
+    : kind === "margin" ? "(editing margin note)" : "(editing paragraph)";
+  nodes.aboutSubmit.textContent = isNew
+    ? kind === "margin" ? "Add margin note" : "Add paragraph"
+    : kind === "margin" ? "Update margin note" : "Update paragraph";
+  nodes.aboutCancel.hidden = !editing;
 }
 
 function buildRow(project, index) {
@@ -294,7 +452,7 @@ function buildRow(project, index) {
   if (project.tags.length > 0) {
     const tags = document.createElement("p");
     tags.className = "tags";
-    tags.textContent = project.tags.join(" \u00B7 ");
+    tags.textContent = project.tags.join(" · ");
     info.append(tags);
   }
 
@@ -307,11 +465,12 @@ function buildRow(project, index) {
     meta.textContent = parts.join(" · ");
     info.append(meta);
   }
+
   const actions = document.createElement("div");
   actions.className = "admin-item-actions";
   actions.append(
-    rowButton("â†‘", "Move up", "up", index, index === 0),
-    rowButton("â†“", "Move down", "down", index, index === state.projects.length - 1),
+    rowButton("↑", "Move up", "up", index, index === 0),
+    rowButton("↓", "Move down", "down", index, index === state.projects.length - 1),
     rowButton("Edit", "Edit project", "edit", index, false),
     rowButton("Delete", "Delete project", "delete", index, false)
   );
@@ -320,18 +479,64 @@ function buildRow(project, index) {
   return item;
 }
 
+function buildAboutRow(kind, item, index) {
+  const listItem = document.createElement("li");
+  listItem.className = "admin-item";
+
+  const info = document.createElement("div");
+  info.className = "admin-item-main";
+
+  const titleRow = document.createElement("div");
+  titleRow.className = "admin-item-title-row";
+  const title = document.createElement("strong");
+  title.textContent = kind === "paragraph"
+    ? `Paragraph ${index + 1}`
+    : item.label || "(untitled margin note)";
+  titleRow.append(title);
+
+  const stamp = document.createElement("span");
+  stamp.className = "admin-stamp";
+  stamp.textContent = kind === "paragraph" ? "paragraph" : "margin";
+  titleRow.append(stamp);
+  info.append(titleRow);
+
+  const preview = document.createElement("p");
+  preview.textContent = kind === "paragraph" ? item : item.text;
+  info.append(preview);
+
+  const actions = document.createElement("div");
+  actions.className = "admin-item-actions";
+  const last = kind === "paragraph"
+    ? state.about.paragraphs.length - 1
+    : state.about.marginNotes.length - 1;
+  actions.append(
+    adminButton("↑", `Move ${kind} up`, "up", index, index === 0, kind),
+    adminButton("↓", `Move ${kind} down`, "down", index, index === last, kind),
+    adminButton("Edit", `Edit ${kind}`, "edit", index, false, kind),
+    adminButton("Delete", `Delete ${kind}`, "delete", index, false, kind)
+  );
+
+  listItem.append(info, actions);
+  return listItem;
+}
+
 function rowButton(label, ariaLabel, action, index, disabled) {
+  return adminButton(label, ariaLabel, action, index, disabled, "project");
+}
+
+function adminButton(label, ariaLabel, action, index, disabled, kind) {
   const button = document.createElement("button");
   button.type = "button";
   button.textContent = label;
   button.dataset.action = action;
   button.dataset.index = String(index);
-  button.setAttribute("aria-label", `${ariaLabel}: ${state.projects[index].title || "untitled"}`);
+  button.dataset.kind = kind;
+  button.setAttribute("aria-label", ariaLabel);
   button.disabled = disabled;
   return button;
 }
 
-/* ---- Form ------------------------------------------------------------- */
+/* ---- Project form ----------------------------------------------------- */
 
 function handleSubmit(event) {
   event.preventDefault();
@@ -374,15 +579,15 @@ function handleSubmit(event) {
   if (lastTouched) update.lastTouched = lastTouched;
   else delete update.lastTouched;
 
-  if (state.editing === null) {
+  if (state.projectEditing === null) {
     state.projects.push(normalizeProject(update));
   } else {
-    const next = { ...state.projects[state.editing], ...update };
+    const next = { ...state.projects[state.projectEditing], ...update };
     if (!status) delete next.status;
-    state.projects[state.editing] = normalizeProject(next);
+    state.projects[state.projectEditing] = normalizeProject(next);
   }
 
-  markDirty();
+  markDirty("projects");
   resetForm();
   render();
   nodes.title.focus();
@@ -390,7 +595,7 @@ function handleSubmit(event) {
 
 function startEditing(index) {
   const project = state.projects[index];
-  state.editing = index;
+  state.projectEditing = index;
   nodes.editingIndex.value = String(index);
   nodes.title.value = project.title;
   nodes.description.value = project.description;
@@ -407,7 +612,7 @@ function startEditing(index) {
 }
 
 function resetForm() {
-  state.editing = null;
+  state.projectEditing = null;
   nodes.form.reset();
   nodes.editingIndex.value = "";
   nodes.status.value = "active";
@@ -421,26 +626,96 @@ function formError(message) {
   nodes.formError.dataset.kind = message ? "error" : "info";
 }
 
-/* ---- List actions ----------------------------------------------------- */
+/* ---- About form ------------------------------------------------------- */
+
+function aboutList(kind) {
+  return kind === "paragraph" ? state.about.paragraphs : state.about.marginNotes;
+}
+
+function startAboutEditing(kind, index = null) {
+  const item = index === null ? null : aboutList(kind)[index];
+  state.aboutEditing = { kind, index };
+
+  nodes.aboutEntryText.value = item === null
+    ? ""
+    : kind === "paragraph" ? item : item.text;
+  nodes.aboutEntryLabel.value = item === null || kind !== "margin" ? "" : item.label;
+  aboutError("");
+  render();
+  nodes.aboutEntryText.focus();
+  nodes.aboutForm.scrollIntoView({ block: "center", behavior: "smooth" });
+}
+
+function handleAboutSubmit(event) {
+  event.preventDefault();
+
+  const text = nodes.aboutEntryText.value.trim();
+  if (!text) {
+    aboutError("Add some text first.");
+    return;
+  }
+
+  const editing = state.aboutEditing;
+  const kind = editing?.kind || "paragraph";
+  const value = kind === "margin"
+    ? { label: nodes.aboutEntryLabel.value.trim(), text }
+    : text;
+  const list = aboutList(kind);
+
+  if (editing && editing.index !== null && list[editing.index]) {
+    list[editing.index] = value;
+  } else {
+    list.push(value);
+  }
+
+  markDirty("about");
+  resetAboutForm();
+  render();
+  nodes.aboutEntryText.focus();
+}
+
+function resetAboutForm() {
+  state.aboutEditing = null;
+  nodes.aboutEntryText.value = "";
+  nodes.aboutEntryLabel.value = "";
+  aboutError("");
+}
+
+function aboutError(message) {
+  nodes.aboutFormError.textContent = message;
+  nodes.aboutFormError.dataset.kind = message ? "error" : "info";
+}
+
+/* ---- List actions ------------------------------------------------------ */
 
 function handleListClick(event) {
   const button = event.target.closest("button[data-action]");
   if (!button || button.disabled) return;
 
   const index = Number(button.dataset.index);
-  const project = state.projects[index];
+  const kind = button.dataset.kind || "project";
 
-  switch (button.dataset.action) {
+  if (kind === "project") {
+    handleProjectAction(index, button.dataset.action);
+  } else {
+    handleAboutAction(kind, index, button.dataset.action);
+  }
+}
+
+function handleProjectAction(index, action) {
+  const project = state.projects[index];
+  if (!project) return;
+
+  switch (action) {
     case "edit":
       startEditing(index);
       break;
     case "delete":
-      if (!confirm(`Delete â€œ${project.title || "untitled"}â€?`)) return;
+      if (!confirm(`Delete “${project.title || "untitled"}”?`)) return;
       state.projects.splice(index, 1);
-      if (state.editing === index) resetForm();
-      else if (state.editing !== null && state.editing > index) state.editing -= 1;
-      markDirty();
-      render();
+      if (state.projectEditing === index) resetForm();
+      else if (state.projectEditing !== null && state.projectEditing > index) state.projectEditing -= 1;
+      markDirty("projects");
       break;
     case "up":
       if (index === 0) return;
@@ -448,10 +723,9 @@ function handleListClick(event) {
         state.projects[index],
         state.projects[index - 1],
       ];
-      if (state.editing === index) state.editing -= 1;
-      else if (state.editing === index - 1) state.editing += 1;
-      markDirty();
-      render();
+      if (state.projectEditing === index) state.projectEditing -= 1;
+      else if (state.projectEditing === index - 1) state.projectEditing += 1;
+      markDirty("projects");
       break;
     case "down":
       if (index === state.projects.length - 1) return;
@@ -459,10 +733,52 @@ function handleListClick(event) {
         state.projects[index],
         state.projects[index + 1],
       ];
-      if (state.editing === index) state.editing += 1;
-      else if (state.editing === index + 1) state.editing -= 1;
-      markDirty();
-      render();
+      if (state.projectEditing === index) state.projectEditing += 1;
+      else if (state.projectEditing === index + 1) state.projectEditing -= 1;
+      markDirty("projects");
+      break;
+  }
+}
+
+function handleAboutAction(kind, index, action) {
+  const list = aboutList(kind);
+  const item = list[index];
+  if (!item) return;
+
+  const name = kind === "paragraph" ? `paragraph ${index + 1}` : item.label || "margin note";
+
+  switch (action) {
+    case "edit":
+      startAboutEditing(kind, index);
+      break;
+    case "delete":
+      if (!confirm(`Delete ${name}?`)) return;
+      list.splice(index, 1);
+      if (state.aboutEditing?.kind === kind) {
+        if (state.aboutEditing.index === index) resetAboutForm();
+        else if (state.aboutEditing.index !== null && state.aboutEditing.index > index) {
+          state.aboutEditing.index -= 1;
+        }
+      }
+      markDirty("about");
+      break;
+    case "up":
+      if (index === 0) return;
+      [list[index - 1], list[index]] = [list[index], list[index - 1]];
+      if (state.aboutEditing?.kind === kind) {
+        if (state.aboutEditing.index === index) state.aboutEditing.index -= 1;
+        else if (state.aboutEditing.index === index - 1) state.aboutEditing.index += 1;
+      }
+      markDirty("about");
+      break;
+    case "down":
+      if (index === list.length - 1) return;
+      [list[index + 1], list[index]] = [list[index], list[index + 1]];
+      if (state.aboutEditing?.kind === kind) {
+        if (state.aboutEditing.index === index) state.aboutEditing.index += 1;
+        else if (state.aboutEditing.index === index + 1) state.aboutEditing.index -= 1;
+      }
+      markDirty("about");
       break;
   }
 }
@@ -493,6 +809,27 @@ function normalizeProject(value) {
   return normalized;
 }
 
+function normalizeAbout(value) {
+  const about = value && typeof value === "object" && !Array.isArray(value) ? value : {};
+  return {
+    lead: String(about.lead ?? "").trim(),
+    paragraphs: Array.isArray(about.paragraphs)
+      ? about.paragraphs.map((text) => String(text).trim()).filter(Boolean)
+      : [],
+    marginNotes: Array.isArray(about.marginNotes)
+      ? about.marginNotes
+        .map((note) => {
+          const value = note && typeof note === "object" ? note : {};
+          return {
+            label: String(value.label ?? "").trim(),
+            text: String(value.text ?? "").trim(),
+          };
+        })
+        .filter((note) => note.label || note.text)
+      : [],
+  };
+}
+
 function isWebUrl(value) {
   try {
     const url = new URL(value);
@@ -515,11 +852,6 @@ function decodeBase64(value) {
   return new TextDecoder().decode(bytes);
 }
 
-function markDirty() {
-  state.dirty = true;
-  render();
-}
-
 function setStatus(node, message, kind) {
   node.textContent = message;
   if (kind) node.dataset.kind = kind;
@@ -535,22 +867,78 @@ nodes.cancel.addEventListener("click", () => {
   resetForm();
   render();
 });
+
+nodes.aboutForm.addEventListener("submit", handleAboutSubmit);
+nodes.aboutParagraphList.addEventListener("click", handleListClick);
+nodes.aboutMarginList.addEventListener("click", handleListClick);
+nodes.aboutAddParagraph.addEventListener("click", () => startAboutEditing("paragraph"));
+nodes.aboutAddMargin.addEventListener("click", () => startAboutEditing("margin"));
+nodes.aboutCancel.addEventListener("click", () => {
+  resetAboutForm();
+  render();
+});
+nodes.aboutClearLead.addEventListener("click", () => {
+  if (!state.about.lead) return;
+  nodes.aboutLead.value = "";
+  state.about.lead = "";
+  markDirty("about");
+});
+nodes.aboutLead.addEventListener("input", () => {
+  const next = nodes.aboutLead.value;
+  if (next === state.about.lead) return;
+  state.about.lead = next;
+  markDirty("about");
+});
+
+nodes.tabProjects.addEventListener("click", () => setActiveTab("projects"));
+nodes.tabAbout.addEventListener("click", () => setActiveTab("about"));
+
+function setActiveTab(key) {
+  if (!FILES[key] || state.active === key) return;
+  state.commitMessages[state.active] = nodes.commitMessage.value;
+  state.active = key;
+  nodes.commitMessage.value = state.commitMessages[key];
+  render();
+  showActiveStatus();
+}
+
 nodes.save.addEventListener("click", save);
 
 nodes.reload.addEventListener("click", () => {
-  if (state.dirty && !confirm("Discard unsaved changes and reload from GitHub?")) return;
-  loadProjects();
+  if ((state.projectsDirty || state.aboutDirty) &&
+      !confirm("Discard unsaved changes and reload both files from GitHub?")) return;
+  loadAll();
 });
 
 nodes.signout.addEventListener("click", () => {
-  if (state.dirty && !confirm("You have unsaved changes. Sign out anyway?")) return;
+  if ((state.projectsDirty || state.aboutDirty) &&
+      !confirm("You have unsaved changes. Sign out anyway?")) return;
+
   localStorage.removeItem(TOKEN_KEY);
   state.token = "";
   state.projects = [];
-  state.dirty = false;
-  state.editing = null;
-  state.sha = null;
+  state.about = normalizeAbout({});
+  state.projectsDirty = false;
+  state.aboutDirty = false;
+  state.projectEditing = null;
+  state.aboutEditing = null;
+  state.projectSha = null;
+  state.aboutSha = null;
+  state.loadErrors = { projects: null, about: null };
+  state.fileStatus = {
+    projects: { message: "", kind: "info" },
+    about: { message: "", kind: "info" },
+  };
+  state.commitMessages = { projects: DEFAULT_COMMIT, about: ABOUT_COMMIT };
+  state.active = "projects";
+  state.repo = "";
+
   nodes.token.value = "";
+  nodes.commitMessage.value = DEFAULT_COMMIT;
+  nodes.aboutLead.value = "";
+  resetForm();
+  resetAboutForm();
+  render();
   nodes.editor.hidden = true;
   nodes.connectPanel.hidden = false;
   setStatus(nodes.connectStatus, "Signed out. Your token was removed from this browser.", "info");
@@ -558,7 +946,7 @@ nodes.signout.addEventListener("click", () => {
 });
 
 window.addEventListener("beforeunload", (event) => {
-  if (!state.dirty) return;
+  if (!state.projectsDirty && !state.aboutDirty) return;
   event.preventDefault();
   event.returnValue = "";
 });
@@ -566,11 +954,11 @@ window.addEventListener("beforeunload", (event) => {
 /* ---- Start ------------------------------------------------------------ */
 
 nodes.repo.value = guessRepo();
+nodes.commitMessage.value = state.commitMessages[state.active];
+render();
 
 const savedToken = localStorage.getItem(TOKEN_KEY);
 if (savedToken) {
   nodes.token.value = savedToken;
   connect();
 }
-
-

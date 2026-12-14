@@ -3,8 +3,8 @@
 My very own portfolio website.
 
 A bare-bones, zero-dependency static site. No build step, no framework — just
-HTML, CSS, and a little JavaScript. Projects are stored in one JSON file and
-editable from a browser-only admin page.
+HTML, CSS, and a little JavaScript. Projects and the About copy are stored in
+JSON files and editable from a browser-only admin page.
 
 ## Structure
 
@@ -12,11 +12,12 @@ editable from a browser-only admin page.
 .
 ├── index.html          # Homepage: hero, about, projects, contact
 ├── styles.css          # Design tokens, layout, light/dark theme
-├── main.js             # Renders project cards from the JSON file
+├── main.js             # Renders project cards and About copy from JSON
 ├── data/
-│   └── projects.json   # The only place projects live
+│   ├── projects.json   # The only place projects live
+│   └── about.json      # Lead, paragraphs, and margin notes for "The person"
 ├── admin/
-│   ├── index.html      # Token-protected project editor
+│   ├── index.html      # Token-protected editor for both JSON files
 │   ├── admin.css
 │   └── admin.js
 ├── robots.txt          # Keeps /admin/ out of search engines
@@ -39,9 +40,11 @@ Visit `https://aerlgrey.github.io/admin/` and connect with a GitHub token.
 3. Under **Repository permissions**, set **Contents** to **Read and write**.
 4. Copy the token, paste it into the admin page, and click **Connect**.
 
-From there you can add, edit, reorder, and delete projects. Nothing is
-published until you click **Save changes**, which commits to the repository
-directly from your browser. The live site picks it up within about a minute.
+From there you can add, edit, reorder, and delete projects. Switch to the
+**The person** tab to change the lead paragraph, body paragraphs, and margin
+notes that appear in the About section. Nothing is published until you click
+**Save changes**, which commits to the repository directly from your browser.
+The live site picks it up within about a minute.
 
 Notes:
 
@@ -66,8 +69,10 @@ Add an object to the array in `data/projects.json`:
 }
 ```
 
-`url` and `repo` are optional; `tags` may be empty. Order in the file is the
-order on the page. Then commit and push.
+`url` and `repo` are optional; `tags` may be empty. `status` drives the stamp,
+the ongoing/completed widgets, and can be `active`, `reopened`, `dormant`,
+`idea`, `completed`, `archived`, or `abandoned`. Order in the file is the order
+on the page. Then commit and push.
 
 ## Local preview
 
@@ -85,8 +90,8 @@ Then visit:
 
 ## Customizing
 
-- **Name, bio, links** — edit `index.html`. Replace every `Your Name`,
-  `you@example.com`, and `your-username` placeholder.
+- **Name, hero, links** — edit `index.html`. The About copy lives in
+  `data/about.json` and can be changed in `/admin/`.
 - **Theme** — tweak the CSS custom properties at the top of `styles.css`.
   Colors are defined for light mode and overridden inside
   `@media (prefers-color-scheme: dark)`.

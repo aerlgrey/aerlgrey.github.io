@@ -32,41 +32,43 @@
       <h1>Daniel Alwin</h1>
       <p class="hero-sub">Data science student &middot; Swinburne Sarawak &middot; still figuring it out</p>
       <p class="lede">
-        Where ideas start from simple observations.
+        I turn small observations into questions, then build things to answer them.
       </p>
       <div class="actions">
         <a class="button button-solid" href="#projects">Open the file</a>
         <a class="button button-ghost" href="#contact">Say hello</a>
       </div>
 
-      <!-- Chart recorder: an honest record of open loops -->
-      <figure class="chart-recorder" aria-labelledby="chart-title">
-        <div class="chart-header">
-          <p class="chart-title" id="chart-title">Open-loop recorder &mdash; project activity</p>
-          <p class="chart-meta">strip 01 &middot; from data/projects.json &middot; not a productivity score</p>
-        </div>
-        <div class="chart-body" id="loop-chart-body">
-          <svg class="chart-svg" id="loop-chart" viewBox="0 0 720 220" role="img" aria-label="A chart-recorder style timeline showing when projects were started and last touched, with their current status.">
-            <defs>
-              <pattern id="chart-grid" x="0" y="0" width="60" height="30" patternUnits="userSpaceOnUse">
-                <path d="M 60 0 L 0 0 0 30" fill="none" class="chart-grid-line"/>
-              </pattern>
-            </defs>
-            <rect x="0" y="0" width="720" height="220" fill="url(#chart-grid)"/>
-            <line x1="0" y1="30" x2="720" y2="30" class="chart-grid-line major"/>
-            <line x1="0" y1="90" x2="720" y2="90" class="chart-grid-line major"/>
-            <line x1="0" y1="150" x2="720" y2="150" class="chart-grid-line major"/>
-            <line x1="0" y1="210" x2="720" y2="210" class="chart-grid-line major"/>
-            <text x="10" y="214" class="chart-label">loading traces&hellip;</text>
-          </svg>
-        </div>
-        <ul class="chart-readouts" id="loop-readouts" aria-label="Project status summary">
-          <li><span class="reading-label">open loops</span><span class="reading-value" id="loop-open">—</span></li>
-          <li><span class="reading-label">dormant</span><span class="reading-value" id="loop-dormant">—</span></li>
-          <li><span class="reading-label">last touched</span><span class="reading-value" id="loop-last">—</span></li>
-          <li class="reading-sample">a record, not a verdict</li>
-        </ul>
-      </figure>
+      <!-- Project status widgets -->
+      <section class="widgets" aria-label="Project status at a glance">
+        <article class="widget widget-ongoing">
+          <header class="widget-header">
+            <p class="widget-kicker">01 / still open</p>
+            <h2>Ongoing</h2>
+            <span class="widget-count" id="ongoing-count">&mdash;</span>
+          </header>
+          <p class="widget-note">Active, reopened, parked, or still just an idea.</p>
+          <div class="widget-tally" id="ongoing-tally" aria-hidden="true"></div>
+          <ul class="widget-list" id="ongoing-list" aria-live="polite">
+            <li class="widget-empty">Reading the file&hellip;</li>
+          </ul>
+        </article>
+
+        <article class="widget widget-complete">
+          <header class="widget-header">
+            <p class="widget-kicker">02 / closed out</p>
+            <h2>Completed</h2>
+            <span class="widget-count" id="complete-count">&mdash;</span>
+          </header>
+          <p class="widget-note">Finished and filed. Kept here because it still counts.</p>
+          <div class="widget-tally" id="complete-tally" aria-hidden="true"></div>
+          <ul class="widget-list" id="complete-list" aria-live="polite">
+            <li class="widget-empty">Reading the file&hellip;</li>
+          </ul>
+        </article>
+
+        <p class="widget-footnote" id="widget-footnote">from data/projects.json &middot; a count, not a score</p>
+      </section>
     </section>
 
     <!-- About -->
@@ -75,42 +77,44 @@
         <p class="section-label"><span class="section-index">01 /</span> The person</p>
         <div class="notebook-layout">
           <div class="notebook-body">
-            <p class="lead-paragraph">
+            <p class="lead-paragraph" id="about-lead">
               I consider myself a multipotentialist. Data science, web development,
               an IoT project for civil engineering students, a natural language
               processing model I hoped could benefit my community. On paper it
               looks like someone who can't commit.
             </p>
-            <p>
-              But when I look back, it's the same thing every time. I notice
-              something small, sometimes even trivial &mdash; a smell, a river, the
-              way people here slide between Malay and English mid-sentence &mdash; and
-              a question gets stuck in my head. Why does it work like that? Could
-              I measure it? Could I make it visible? I don't set out to build
-              anything. I just can't leave the question alone, and building is how
-              I stop thinking about it.
-            </p>
-            <p>
-              I am currently majoring in Data Science at Swinburne Sarawak.
-              Honestly because I thought I should further my education in the same
-              course I chose when I finished SPM.
-            </p>
-            <p>
-              I'm much better at starting than finishing. Somewhere on my GitHub
-              there are repos I was obsessed with for two weeks and haven't opened
-              since. One of my projects is literally a tool to nag me about them.
-              I haven't decided if that's a joke or a cry for help.
-            </p>
-            <p>
-              What I'm learning is that the unfinished things aren't wasted.
-              <span class="margin-ref" aria-hidden="true">[see margin]</span>
-              This site is where I'm keeping all of it: the finished things, the
-              half-finished things, and the strange ones. If any of it makes you
-              curious, or you have a question of your own you can't let go of, do
-              hit me up somewhere.
-            </p>
+            <div id="about-paragraphs">
+              <p>
+                But when I look back, it's the same thing every time. I notice
+                something small, sometimes even trivial &mdash; a smell, a river, the
+                way people here slide between Malay and English mid-sentence &mdash; and
+                a question gets stuck in my head. Why does it work like that? Could
+                I measure it? Could I make it visible? I don't set out to build
+                anything. I just can't leave the question alone, and building is how
+                I stop thinking about it.
+              </p>
+              <p>
+                I am currently majoring in Data Science at Swinburne Sarawak.
+                Honestly because I thought I should further my education in the same
+                course I chose when I finished SPM.
+              </p>
+              <p>
+                I'm much better at starting than finishing. Somewhere on my GitHub
+                there are repos I was obsessed with for two weeks and haven't opened
+                since. One of my projects is literally a tool to nag me about them.
+                I haven't decided if that's a joke or a cry for help.
+              </p>
+              <p>
+                What I'm learning is that the unfinished things aren't wasted.
+                <span class="margin-ref" aria-hidden="true">[see margin]</span>
+                This site is where I'm keeping all of it: the finished things, the
+                half-finished things, and the strange ones. If any of it makes you
+                curious, or you have a question of your own you can't let go of, do
+                hit me up somewhere.
+              </p>
+            </div>
           </div>
-          <aside class="margin-notes" aria-label="Margin notes">
+          <aside class="margin-notes" id="about-margin-notes" aria-label="Margin notes">
             <p class="margin-note">
               <span class="margin-note-label">multipotentialist</span>
               The &ldquo;multipotentialist&rdquo; label is useful, but the real pattern
@@ -161,7 +165,7 @@
             let go of, reach out. Email is best.
           </p>
           <ul class="link-list">
-            <li><span class="link-label">Email</span><a href="mailto:danielalwinn@example.com">danielalwinn@example.com</a></li>
+            <li><span class="link-label">Email</span><a href="mailto:danielalwinn@gmail.com">danielalwinn@gmail.com</a></li>
             <li><span class="link-label">GitHub</span><a href="https://github.com/aerlgrey">github.com/aerlgrey</a></li>
             <li><span class="link-label">LinkedIn</span><a href="https://www.linkedin.com/in/daniel-alwin-39a581284/">daniel-alwin</a></li>
           </ul>

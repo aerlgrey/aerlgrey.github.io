@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Project admin — Field Notes</title>
+  <title>Site admin — Field Notes</title>
   <meta name="robots" content="noindex, nofollow">
   <link rel="icon" type="image/png" sizes="24x24" href="../favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,7 +16,7 @@
   <header class="site-header">
     <div class="container header-inner">
       <a class="logo" href="../">D. Alwin / Field Notes</a>
-      <span class="admin-badge">Project admin</span>
+      <span class="admin-badge">Site admin</span>
     </div>
   </header>
 
@@ -25,9 +25,9 @@
     <section class="panel" id="connect-panel">
       <h1>Connect to GitHub</h1>
       <p class="muted">
-        This page edits <code>data/projects.json</code> in your repository. Everything runs
-        in your browser — there is no server and no account. Your token is stored only in
-        this browser until you sign out.
+        This page edits <code>data/projects.json</code> and <code>data/about.json</code>
+        in your repository. Everything runs in your browser — there is no server and no
+        account. Your token is stored only in this browser until you sign out.
       </p>
 
       <form class="stack" id="connect-form">
@@ -72,74 +72,136 @@
         </div>
       </div>
 
-      <form class="stack" id="project-form" novalidate>
-        <h2 id="form-title">Add a project</h2>
-        <input type="hidden" id="editing-index" value="">
-
-        <label>
-          Title
-          <input id="title" type="text" required>
-        </label>
-
-        <label>
-          Description
-          <input id="description" type="text" required>
-        </label>
-
-        <label>
-          Status <span class="muted">(the case-file stamp)</span>
-          <select id="status">
-            <option value="active">Active</option>
-            <option value="dormant">Dormant</option>
-            <option value="reopened">Reopened</option>
-            <option value="archived">Archived</option>
-            <option value="abandoned">Abandoned</option>
-            <option value="idea">Idea</option>
-            <option value="">No stamp</option>
-          </select>
-        </label>
-
-        <div class="date-row">
-          <label>
-            Started <span class="muted">(for the timeline)</span>
-            <input id="started" type="month">
-          </label>
-          <label>
-            Last touched <span class="muted">(for the timeline)</span>
-            <input id="lastTouched" type="month">
-          </label>
-        </div>
-
-        <label>
-          Tags <span class="muted">(comma separated)</span>
-          <input id="tags" type="text" placeholder="Python, CLI">
-        </label>
-
-        <label>
-          Live URL <span class="muted">(optional)</span>
-          <input id="url" type="url" placeholder="https://example.com">
-        </label>
-
-        <label>
-          Source URL <span class="muted">(optional)</span>
-          <input id="repo-url" type="url" placeholder="https://github.com/you/project">
-        </label>
-
-        <p class="status" id="form-error" role="alert"></p>
-
-        <div class="actions">
-          <button class="button button-solid" type="submit" id="submit-project">Add project</button>
-          <button class="button button-ghost" type="button" id="cancel-edit" hidden>Cancel</button>
-        </div>
-      </form>
-
-      <div class="list-header">
-        <h2>Projects <span class="muted" id="count"></span></h2>
-        <p class="muted">Order here is the order on the site.</p>
+      <div class="admin-tabs" role="tablist" aria-label="Choose a section to edit">
+        <button class="admin-tab is-active" type="button" id="tab-projects" data-tab="projects" role="tab" aria-selected="true" aria-controls="panel-projects">Projects</button>
+        <button class="admin-tab" type="button" id="tab-about" data-tab="about" role="tab" aria-selected="false" aria-controls="panel-about">The person</button>
       </div>
 
-      <ul class="admin-list" id="project-admin-list"></ul>
-      <p class="muted" id="list-empty" hidden>No projects yet.</p>
+      <!-- Projects tab -->
+      <div class="admin-tab-panel" id="panel-projects" role="tabpanel" aria-labelledby="tab-projects">
+        <form class="stack" id="project-form" novalidate>
+          <h2 id="form-title">Add a project</h2>
+          <input type="hidden" id="editing-index" value="">
+
+          <label>
+            Title
+            <input id="title" type="text" required>
+          </label>
+
+          <label>
+            Description
+            <input id="description" type="text" required>
+          </label>
+
+          <label>
+            Status <span class="muted">(the case-file stamp)</span>
+            <select id="status">
+              <option value="active">Active</option>
+              <option value="dormant">Dormant</option>
+              <option value="reopened">Reopened</option>
+              <option value="archived">Archived</option>
+              <option value="completed">Completed</option>
+              <option value="abandoned">Abandoned</option>
+              <option value="idea">Idea</option>
+              <option value="">No stamp</option>
+            </select>
+          </label>
+
+          <div class="date-row">
+            <label>
+              Started <span class="muted">(for the timeline)</span>
+              <input id="started" type="month">
+            </label>
+            <label>
+              Last touched <span class="muted">(for the timeline)</span>
+              <input id="lastTouched" type="month">
+            </label>
+          </div>
+
+          <label>
+            Tags <span class="muted">(comma separated)</span>
+            <input id="tags" type="text" placeholder="Python, CLI">
+          </label>
+
+          <label>
+            Live URL <span class="muted">(optional)</span>
+            <input id="url" type="url" placeholder="https://example.com">
+          </label>
+
+          <label>
+            Source URL <span class="muted">(optional)</span>
+            <input id="repo-url" type="url" placeholder="https://github.com/you/project">
+          </label>
+
+          <p class="status" id="form-error" role="alert"></p>
+
+          <div class="actions">
+            <button class="button button-solid" type="submit" id="submit-project">Add project</button>
+            <button class="button button-ghost" type="button" id="cancel-edit" hidden>Cancel</button>
+          </div>
+        </form>
+
+        <div class="list-header">
+          <h2>Projects <span class="muted" id="count"></span></h2>
+          <p class="muted">Order here is the order on the site.</p>
+        </div>
+
+        <ul class="admin-list" id="project-admin-list"></ul>
+        <p class="muted" id="list-empty" hidden>No projects yet.</p>
+      </div>
+
+      <!-- The person tab -->
+      <div class="admin-tab-panel" id="panel-about" role="tabpanel" aria-labelledby="tab-about" hidden>
+        <form class="stack" id="about-form" novalidate>
+          <h2>Edit the person copy</h2>
+
+          <div class="lead-row">
+            <label>
+              Lead paragraph <span class="muted">(first thing under &ldquo;The person&rdquo;)</span>
+              <textarea id="about-lead" rows="4" spellcheck="true"></textarea>
+            </label>
+            <button class="button button-ghost button-small" type="button" id="about-clear-lead">Clear lead</button>
+          </div>
+
+          <p class="muted">
+            Leave the lead blank to remove it. Put <code>[see margin]</code> in a paragraph
+            to show the margin reference on the site.
+          </p>
+
+          <label id="about-label-field" hidden>
+            Margin label <span class="muted">(shown above the note)</span>
+            <input id="about-entry-label" type="text" placeholder="open loop">
+          </label>
+
+          <label>
+            Entry text <span class="muted" id="about-entry-hint">(new paragraph)</span>
+            <textarea id="about-entry-text" rows="5" spellcheck="true"></textarea>
+          </label>
+
+          <p class="status" id="about-form-error" role="alert"></p>
+
+          <div class="actions">
+            <button class="button button-solid" type="submit" id="about-submit">Add paragraph</button>
+            <button class="button button-ghost" type="button" id="about-add-paragraph">New paragraph</button>
+            <button class="button button-ghost" type="button" id="about-add-margin">New margin note</button>
+            <button class="button button-ghost" type="button" id="about-cancel" hidden>Cancel</button>
+          </div>
+        </form>
+
+        <div class="list-header">
+          <h2>Paragraphs <span class="muted" id="about-paragraph-count"></span></h2>
+          <p class="muted">Order here is the order on the site.</p>
+        </div>
+        <ul class="admin-list" id="about-paragraph-list"></ul>
+        <p class="muted" id="about-paragraph-empty" hidden>No paragraphs yet.</p>
+
+        <div class="list-header">
+          <h2>Margin notes <span class="muted" id="about-margin-count"></span></h2>
+          <p class="muted">Short asides that sit beside the copy.</p>
+        </div>
+        <ul class="admin-list" id="about-margin-list"></ul>
+        <p class="muted" id="about-margin-empty" hidden>No margin notes yet.</p>
+      </div>
 
       <div class="save-bar">
         <label class="commit">

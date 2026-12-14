@@ -16,6 +16,7 @@ if (lastUpdated) {
 }
 
 loadProjects();
+loadAbout();
 
 async function loadProjects() {
   try {
@@ -29,7 +30,7 @@ async function loadProjects() {
       throw new Error("data/projects.json must contain an array");
     }
 
-    renderLoopChart(projects);
+    renderWidgets(projects);
 
     if (!list) return;
 
@@ -45,7 +46,7 @@ async function loadProjects() {
     list.replaceChildren(fragment);
   } catch (error) {
     console.error("Could not load projects:", error);
-    renderLoopChart([], { error: true });
+    renderWidgets([]);
     if (list) {
       list.replaceChildren(
         note("Case files could not be loaded. If you're viewing this file directly, serve the folder over HTTP (see README).")
@@ -128,6 +129,7 @@ function createStamp(status) {
     abandoned: "Abandoned",
     reopened: "Reopened",
     idea: "Idea",
+    completed: "Completed",
   };
   if (!labels[status]) return null;
 
@@ -138,221 +140,169 @@ function createStamp(status) {
   return stamp;
 }
 
-/* ---- Open-loop chart -------------------------------------------------- */
+/* ---- Project widgets -------------------------------------------------- */
 
-function renderLoopChart(projects, options = {}) {
-  const svg = document.getElementById("loop-chart");
-  const readouts = {
-    open: document.getElementById("loop-open"),
-    dormant: document.getElementById("loop-dormant"),
-    last: document.getElementById("loop-last"),
-  };
-  if (!svg) return;
+const ONGOING_STATUSES = new Set(["active", "reopened", "dormant", "idea"]);
+const COMPLETE_STATUSES = new Set(["completed", "archived"]);
+const STATUS_LABELS = {
+  active: "active",
+  reopened: "reopened",
+  dormant: "dormant",
+  idea: "idea",
+  completed: "completed",
+  archived: "archived",
+};
 
-  const NS = "http://www.w3.org/2000/svg";
-  const now = new Date();
-  const nowMonth = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
-  const entries = (Array.isArray(projects) ? projects : []).map((project, index) => {
-    const status = String(project.status || "").trim().toLowerCase();
-    const started = parseMonth(project.started);
-    const touched = parseMonth(project.lastTouched);
-    return {
-      title: String(project.title || `Project ${index + 1}`).trim(),
+function renderWidgets(projects) {
+  const list = Array.isArray(projects) ? projects : [];
+  const ongoing = [];
+  const complete = [];
+
+  list.forEach((project, index) => {
+    const status = String(project?.status ?? "").trim().toLowerCase();
+    const entry = {
+      title: String(project?.title ?? "").trim() || `Project ${index + 1}`,
       status,
-      started,
-      touched,
-      isOpen: ["active", "reopened", "idea"].includes(status),
     };
+    if (ONGOING_STATUSES.has(status)) ongoing.push(entry);
+    else if (COMPLETE_STATUSES.has(status)) complete.push(entry);
   });
 
-  // Readouts are meaningful even without dates.
-  const openCount = entries.filter((e) => e.isOpen).length;
-  const dormantCount = entries.filter((e) => e.status === "dormant").length;
-  const latestTouch = entries.map((e) => e.touched).filter(Boolean).sort((a, b) => b - a)[0] || null;
+  fillWidget("ongoing", ongoing, "No open files yet.");
+  fillWidget("complete", complete, "No closed files yet.");
 
-  if (readouts.open) readouts.open.textContent = String(openCount);
-  if (readouts.dormant) readouts.dormant.textContent = String(dormantCount);
-  if (readouts.last) readouts.last.textContent = latestTouch ? formatMonth(latestTouch) : "—";
+  const footnote = document.getElementById("widget-footnote");
+  if (footnote) {
+    const elsewhere = list.length - ongoing.length - complete.length;
+    const extra = elsewhere > 0 ? `${elsewhere} filed elsewhere · ` : "";
+    footnote.textContent = `${extra}from data/projects.json · a count, not a score`;
+  }
+}
 
-  const chartEntries = entries.filter((e) => e.started || e.touched);
-  svg.replaceChildren();
+function fillWidget(key, entries, emptyMessage) {
+  const listEl = document.getElementById(`${key}-list`);
+  const countEl = document.getElementById(`${key}-count`);
+  const tallyEl = document.getElementById(`${key}-tally`);
+  if (countEl) countEl.textContent = String(entries.length).padStart(2, "0");
 
-  // defs/grid
-  const defs = svgEl(NS, "defs");
-  const pattern = svgEl(NS, "pattern", { id: "chart-grid", x: "0", y: "0", width: "60", height: "30", patternUnits: "userSpaceOnUse" });
-  pattern.append(svgEl(NS, "path", { d: "M 60 0 L 0 0 0 30", fill: "none", class: "chart-grid-line" }));
-  defs.append(pattern);
-  svg.append(defs);
-
-  const width = 720;
-  const left = 182;
-  const right = 700;
-  const top = 28;
-  const rowH = 42;
-  const bottomPad = 30;
-  const rows = Math.max(chartEntries.length, 1);
-  const height = top + rows * rowH + bottomPad;
-
-  svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
-  svg.setAttribute("aria-label", "A chart-recorder style timeline showing when projects were started and last touched, colored by status.");
-
-  svg.append(svgEl(NS, "rect", { x: "0", y: "0", width, height, fill: "url(#chart-grid)" }));
-  for (let y = top; y < height; y += 60) {
-    svg.append(svgEl(NS, "line", { x1: "0", y1: y, x2: width, y2: y, class: "chart-grid-line major" }));
+  if (tallyEl) {
+    const fragment = document.createDocumentFragment();
+    for (let i = 0; i < 8; i += 1) {
+      const segment = document.createElement("span");
+      if (i < entries.length) segment.className = "is-filled";
+      fragment.append(segment);
+    }
+    tallyEl.replaceChildren(fragment);
   }
 
-  if (chartEntries.length === 0) {
-    const msg = options.error ? "project data could not be loaded" : "add started/last touched dates to see traces";
-    svg.append(svgEl(NS, "text", { x: "14", y: String(height / 2 + 4), class: "chart-label" }, msg));
+  if (!listEl) return;
+  if (entries.length === 0) {
+    listEl.replaceChildren(widgetNote(emptyMessage));
     return;
   }
 
-  // Time bounds.
-  const points = [];
-  for (const entry of chartEntries) {
-    if (entry.started) points.push(entry.started);
-    if (entry.touched) points.push(entry.touched);
-    if (entry.isOpen) points.push(nowMonth);
-  }
-  let min = points.reduce((a, b) => (a < b ? a : b));
-  let max = points.reduce((a, b) => (a > b ? a : b));
-  // Pad to at least a 3-month window.
-  if (monthIndex(min) === monthIndex(max)) {
-    min = addMonths(min, -1);
-    max = addMonths(max, 1);
-  } else {
-    min = addMonths(min, -1);
-    max = addMonths(max, 1);
-  }
+  const fragment = document.createDocumentFragment();
+  entries.forEach((entry) => fragment.append(widgetItem(entry)));
+  listEl.replaceChildren(fragment);
+}
 
-  const minIdx = monthIndex(min);
-  const maxIdx = monthIndex(max);
-  const span = Math.max(maxIdx - minIdx, 1);
-  const xFor = (date) => left + ((monthIndex(date) - minIdx) / span) * (right - left);
+function widgetItem(entry) {
+  const item = document.createElement("li");
+  item.className = "widget-item";
+  if (entry.status) item.dataset.status = entry.status;
 
-  // Month ticks.
-  const tickStep = span > 18 ? 6 : span > 9 ? 3 : span > 5 ? 2 : 1;
-  for (let i = 0; i <= span; i += tickStep) {
-    const d = addMonths(min, i);
-    const x = xFor(d);
-    svg.append(svgEl(NS, "line", { x1: x, y1: top - 8, x2: x, y2: height - bottomPad + 6, class: "chart-grid-line" }));
-    svg.append(svgEl(NS, "text", { x: x - 10, y: height - 6, class: "chart-label" }, formatMonthShort(d)));
-  }
+  const dot = document.createElement("span");
+  dot.className = "widget-item-dot";
+  dot.setAttribute("aria-hidden", "true");
 
-  // Traces.
-  chartEntries.forEach((entry, i) => {
-    const y = top + i * rowH + rowH / 2;
-    const color = statusColor(entry.status);
-    const start = entry.started || entry.touched || min;
-    const touched = entry.touched || entry.started || min;
-    const end = entry.isOpen ? (nowMonth > touched ? nowMonth : touched) : touched;
+  const title = document.createElement("span");
+  title.className = "widget-item-title";
+  title.textContent = entry.title;
 
-    // Label
-    const label = truncate(entry.title, 22);
-    svg.append(svgEl(NS, "text", { x: "10", y: y + 4, class: "chart-label chart-label-name" }, label));
+  const status = document.createElement("span");
+  status.className = "widget-item-status";
+  status.textContent = STATUS_LABELS[entry.status] || "unfiled";
 
-    // Baseline
-    svg.append(svgEl(NS, "line", { x1: left, y1: y, x2: right, y2: y, class: "chart-baseline" }));
+  item.append(dot, title, status);
+  return item;
+}
 
-    const x1 = xFor(start);
-    const x2 = xFor(end);
-    const xTouched = xFor(touched);
+function widgetNote(text) {
+  const item = document.createElement("li");
+  item.className = "widget-empty";
+  item.textContent = text;
+  return item;
+}
 
-    // Solid recorded span (start -> last touched)
-    const solidEnd = entry.isOpen ? xTouched : x2;
-    svg.append(svgEl(NS, "line", {
-      x1: x1, y1: y, x2: solidEnd, y2: y,
-      class: "chart-trace-line",
-      stroke: color,
-    }));
-
-    // Open tail (last touched -> now), dashed
-    if (entry.isOpen && monthIndex(nowMonth) > monthIndex(touched)) {
-      svg.append(svgEl(NS, "line", {
-        x1: xTouched, y1: y, x2: x2, y2: y,
-        class: "chart-trace-line chart-trace-open",
-        stroke: color,
-      }));
+async function loadAbout() {
+  try {
+    const response = await fetch("data/about.json", { cache: "no-cache" });
+    if (!response.ok) {
+      throw new Error(`Request failed with status ${response.status}`);
     }
 
-    // Open marker at "now" for active/reopened/idea projects.
-    if (entry.isOpen) {
-      svg.append(svgEl(NS, "circle", { cx: x2, cy: y, r: "4.5", class: "chart-point-open", stroke: color }));
-      svg.append(svgEl(NS, "circle", { cx: x2, cy: y, r: "1.8", fill: color }));
+    const about = await response.json();
+    if (!about || typeof about !== "object" || Array.isArray(about)) {
+      throw new Error("data/about.json must contain an object");
     }
 
-    // Start tick
-    svg.append(svgEl(NS, "line", { x1, y1: y - 5, x2: x1, y2: y + 5, stroke: color, "stroke-width": "1.5", opacity: "0.9" }));
-
-    // Last-touched marker
-    svg.append(svgEl(NS, "circle", { cx: xTouched, cy: y, r: "3.5", fill: color, class: "chart-point" }));
-
-    // Status tag at end
-    const statusLabel = (entry.status || "unfiled").toUpperCase();
-    const tagX = Math.min(x2 + 10, right - 52);
-    svg.append(svgEl(NS, "text", { x: tagX, y: y + 3, class: "chart-status", fill: color }, statusLabel));
-  });
-
-  // "now" line
-  if (monthIndex(nowMonth) >= minIdx && monthIndex(nowMonth) <= maxIdx) {
-    const nx = xFor(nowMonth);
-    svg.append(svgEl(NS, "line", { x1: nx, y1: top - 10, x2: nx, y2: height - bottomPad + 4, class: "chart-now" }));
-    svg.append(svgEl(NS, "text", { x: nx - 10, y: top - 12, class: "chart-label chart-now-label" }, "now"));
+    renderAbout(about);
+  } catch (error) {
+    // Keep the copy already in index.html as a fallback.
+    console.error("Could not load The Person section:", error);
   }
 }
 
-function svgEl(ns, name, attrs = {}, text) {
-  const el = document.createElementNS(ns, name);
-  for (const [key, value] of Object.entries(attrs)) {
-    el.setAttribute(key, String(value));
+function renderAbout(about) {
+  const lead = document.getElementById("about-lead");
+  if (lead && typeof about.lead === "string") {
+    lead.textContent = about.lead.trim();
   }
-  if (text !== undefined) el.textContent = text;
-  return el;
+
+  const paragraphs = document.getElementById("about-paragraphs");
+  if (paragraphs && Array.isArray(about.paragraphs)) {
+    const fragment = document.createDocumentFragment();
+    about.paragraphs.forEach((value) => {
+      const paragraph = document.createElement("p");
+      setAboutParagraphText(paragraph, String(value ?? "").trim());
+      fragment.append(paragraph);
+    });
+    paragraphs.replaceChildren(fragment);
+  }
+
+  const marginNotes = document.getElementById("about-margin-notes");
+  if (marginNotes && Array.isArray(about.marginNotes)) {
+    const fragment = document.createDocumentFragment();
+    about.marginNotes.forEach((value) => {
+      const note = value && typeof value === "object" ? value : {};
+      const item = document.createElement("p");
+      item.className = "margin-note";
+
+      const label = document.createElement("span");
+      label.className = "margin-note-label";
+      label.textContent = String(note.label ?? "").trim();
+
+      item.append(label, document.createTextNode(String(note.text ?? "").trim()));
+      fragment.append(item);
+    });
+    marginNotes.replaceChildren(fragment);
+  }
 }
 
-function parseMonth(value) {
-  if (typeof value !== "string") return null;
-  const match = value.trim().match(/^(\d{4})-(\d{2})$/);
-  if (!match) return null;
-  const year = Number(match[1]);
-  const month = Number(match[2]);
-  if (month < 1 || month > 12) return null;
-  return new Date(Date.UTC(year, month - 1, 1));
-}
-
-function monthIndex(date) {
-  return date.getUTCFullYear() * 12 + date.getUTCMonth();
-}
-
-function addMonths(date, count) {
-  return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + count, 1));
-}
-
-function formatMonth(date) {
-  return date.toLocaleString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
-}
-
-function formatMonthShort(date) {
-  const month = date.toLocaleString("en-US", { month: "short", timeZone: "UTC" });
-  const yr = String(date.getUTCFullYear()).slice(2);
-  return `${month} '${yr}`;
-}
-
-function truncate(text, max) {
-  if (text.length <= max) return text;
-  return text.slice(0, max - 1).trimEnd() + "…";
-}
-
-function statusColor(status) {
-  const colors = {
-    active: "#86c9a8",
-    reopened: "#8ec8d8",
-    dormant: "#d4a46a",
-    abandoned: "#a8a096",
-    archived: "#a8a096",
-    idea: "#c9b3df",
-  };
-  return colors[status] || "#b8ab97";
+function setAboutParagraphText(node, text) {
+  const parts = text.split(/(\[see margin\])/i);
+  for (const part of parts) {
+    if (!part) continue;
+    if (part.toLowerCase() === "[see margin]") {
+      const marker = document.createElement("span");
+      marker.className = "margin-ref";
+      marker.setAttribute("aria-hidden", "true");
+      marker.textContent = "[see margin]";
+      node.append(marker);
+    } else {
+      node.append(document.createTextNode(part));
+    }
+  }
 }
 
 function externalLink(href, label) {

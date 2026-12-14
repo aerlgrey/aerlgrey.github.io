@@ -1,0 +1,23 @@
+{
+  "lead": "I consider myself a multipotentialist. Data science, web development, an IoT project for civil engineering students, a natural language processing model I hoped could benefit my community. On paper it looks like someone who can't commit.",
+  "paragraphs": [
+    "But when I look back, it's the same thing every time. I notice something small, sometimes even trivial — a smell, a river, the way people here slide between Malay and English mid-sentence — and a question gets stuck in my head. Why does it work like that? Could I measure it? Could I make it visible? I don't set out to build anything. I just can't leave the question alone, and building is how I stop thinking about it.",
+    "I am currently majoring in Data Science at Swinburne Sarawak. Honestly because I thought I should further my education in the same course I chose when I finished SPM.",
+    "I'm much better at starting than finishing. Somewhere on my GitHub there are repos I was obsessed with for two weeks and haven't opened since. One of my projects is literally a tool to nag me about them. I haven't decided if that's a joke or a cry for help.",
+    "What I'm learning is that the unfinished things aren't wasted. [see margin] This site is where I'm keeping all of it: the finished things, the half-finished things, and the strange ones. If any of it makes you curious, or you have a question of your own you can't let go of, do hit me up somewhere."
+  ],
+  "marginNotes": [
+    {
+      "label": "multipotentialist",
+      "text": "The “multipotentialist” label is useful, but the real pattern is simpler: notice → question → build → (sometimes) move on."
+    },
+    {
+      "label": "open loop",
+      "text": "[A specific example of something an abandoned project taught you that you used later — worth filling in.]"
+    },
+    {
+      "label": "location",
+      "text": "Kuching, Sarawak. The river, the weather, and the code-mixing are all local data."
+    }
+  ]
+}
