@@ -1,4 +1,4 @@
-// Browser-only project editor. Reads and writes data/projects.json through the GitHub
+﻿// Browser-only project editor. Reads and writes data/projects.json through the GitHub
 // contents API using a token you provide; nothing leaves your browser except GitHub calls.
 
 const API = "https://api.github.com";
@@ -27,6 +27,9 @@ const nodes = {
   editingIndex: $("editing-index"),
   title: $("title"),
   description: $("description"),
+  status: $("status"),
+  started: $("started"),
+  lastTouched: $("lastTouched"),
   tags: $("tags"),
   url: $("url"),
   repoUrl: $("repo-url"),
@@ -104,7 +107,7 @@ async function connect(event) {
 
   state.token = token;
   state.repo = repo;
-  setStatus(nodes.connectStatus, "Connecting…", "info");
+  setStatus(nodes.connectStatus, "Connectingâ€¦", "info");
   const button = nodes.connectForm.querySelector("button[type=submit]");
   button.disabled = true;
 
@@ -136,7 +139,7 @@ function connectErrorMessage(error) {
     return "GitHub rejected that token. Check that it hasn't expired and that it belongs to this account.";
   }
   if (error.status === 403) {
-    return "GitHub refused the request — the token may be missing the Contents permission, or you hit a rate limit.";
+    return "GitHub refused the request â€” the token may be missing the Contents permission, or you hit a rate limit.";
   }
   if (error.status === 404) {
     return "Repository not found. Check the owner/repo spelling and the token's repository access.";
@@ -158,7 +161,7 @@ function guessRepo() {
 
 async function loadProjects() {
   state.loadError = null;
-  setStatus(nodes.saveStatus, "Loading projects…", "info");
+  setStatus(nodes.saveStatus, "Loading projectsâ€¦", "info");
 
   try {
     const file = await api(
@@ -186,7 +189,7 @@ async function loadProjects() {
       state.sha = null;
       setStatus(
         nodes.saveStatus,
-        `${FILE_PATH} doesn't exist yet — saving will create it.`,
+        `${FILE_PATH} doesn't exist yet â€” saving will create it.`,
         "info"
       );
     } else {
@@ -207,7 +210,7 @@ async function save() {
   if (!state.dirty || state.loadError) return;
 
   nodes.save.disabled = true;
-  setStatus(nodes.saveStatus, "Saving…", "info");
+  setStatus(nodes.saveStatus, "Savingâ€¦", "info");
 
   const payload = {
     message: nodes.commitMessage.value.trim() || DEFAULT_COMMIT,
@@ -266,9 +269,21 @@ function buildRow(project, index) {
   item.className = "admin-item";
 
   const info = document.createElement("div");
+  info.className = "admin-item-main";
+
+  const titleRow = document.createElement("div");
+  titleRow.className = "admin-item-title-row";
   const title = document.createElement("strong");
   title.textContent = project.title || "(untitled)";
-  info.append(title);
+  titleRow.append(title);
+
+  if (project.status) {
+    const stamp = document.createElement("span");
+    stamp.className = `admin-stamp admin-stamp-${project.status}`;
+    stamp.textContent = project.status;
+    titleRow.append(stamp);
+  }
+  info.append(titleRow);
 
   if (project.description) {
     const description = document.createElement("p");
@@ -279,15 +294,24 @@ function buildRow(project, index) {
   if (project.tags.length > 0) {
     const tags = document.createElement("p");
     tags.className = "tags";
-    tags.textContent = project.tags.join(" · ");
+    tags.textContent = project.tags.join(" \u00B7 ");
     info.append(tags);
   }
 
+  if (project.started || project.lastTouched) {
+    const meta = document.createElement("p");
+    meta.className = "meta-line";
+    const parts = [];
+    if (project.started) parts.push(`started ${project.started}`);
+    if (project.lastTouched) parts.push(`last touched ${project.lastTouched}`);
+    meta.textContent = parts.join(" · ");
+    info.append(meta);
+  }
   const actions = document.createElement("div");
   actions.className = "admin-item-actions";
   actions.append(
-    rowButton("↑", "Move up", "up", index, index === 0),
-    rowButton("↓", "Move down", "down", index, index === state.projects.length - 1),
+    rowButton("â†‘", "Move up", "up", index, index === 0),
+    rowButton("â†“", "Move down", "down", index, index === state.projects.length - 1),
     rowButton("Edit", "Edit project", "edit", index, false),
     rowButton("Delete", "Delete project", "delete", index, false)
   );
@@ -328,6 +352,10 @@ function handleSubmit(event) {
     return formError("The source URL must start with http:// or https://.");
   }
 
+  const status = nodes.status.value.trim().toLowerCase();
+  const started = nodes.started.value.trim();
+  const lastTouched = nodes.lastTouched.value.trim();
+
   const update = {
     title,
     description,
@@ -339,10 +367,19 @@ function handleSubmit(event) {
     repo: sourceUrl,
   };
 
+  if (status) update.status = status;
+  else delete update.status;
+  if (started) update.started = started;
+  else delete update.started;
+  if (lastTouched) update.lastTouched = lastTouched;
+  else delete update.lastTouched;
+
   if (state.editing === null) {
     state.projects.push(normalizeProject(update));
   } else {
-    state.projects[state.editing] = { ...state.projects[state.editing], ...update };
+    const next = { ...state.projects[state.editing], ...update };
+    if (!status) delete next.status;
+    state.projects[state.editing] = normalizeProject(next);
   }
 
   markDirty();
@@ -360,6 +397,9 @@ function startEditing(index) {
   nodes.tags.value = project.tags.join(", ");
   nodes.url.value = project.url;
   nodes.repoUrl.value = project.repo;
+  nodes.status.value = project.status || "";
+  nodes.started.value = project.started || "";
+  nodes.lastTouched.value = project.lastTouched || "";
   formError("");
   render();
   nodes.title.focus();
@@ -370,6 +410,9 @@ function resetForm() {
   state.editing = null;
   nodes.form.reset();
   nodes.editingIndex.value = "";
+  nodes.status.value = "active";
+  nodes.started.value = "";
+  nodes.lastTouched.value = "";
   formError("");
 }
 
@@ -392,7 +435,7 @@ function handleListClick(event) {
       startEditing(index);
       break;
     case "delete":
-      if (!confirm(`Delete “${project.title || "untitled"}”?`)) return;
+      if (!confirm(`Delete â€œ${project.title || "untitled"}â€?`)) return;
       state.projects.splice(index, 1);
       if (state.editing === index) resetForm();
       else if (state.editing !== null && state.editing > index) state.editing -= 1;
@@ -428,7 +471,7 @@ function handleListClick(event) {
 
 function normalizeProject(value) {
   const project = value && typeof value === "object" ? value : {};
-  return {
+  const normalized = {
     ...project,
     title: String(project.title ?? "").trim(),
     description: String(project.description ?? "").trim(),
@@ -438,6 +481,16 @@ function normalizeProject(value) {
     url: String(project.url ?? "").trim(),
     repo: String(project.repo ?? "").trim(),
   };
+  const status = String(project.status ?? "").trim().toLowerCase();
+  if (status) normalized.status = status;
+  else delete normalized.status;
+  const started = String(project.started ?? "").trim();
+  if (/^\d{4}-\d{2}$/.test(started)) normalized.started = started;
+  else delete normalized.started;
+  const lastTouched = String(project.lastTouched ?? "").trim();
+  if (/^\d{4}-\d{2}$/.test(lastTouched)) normalized.lastTouched = lastTouched;
+  else delete normalized.lastTouched;
+  return normalized;
 }
 
 function isWebUrl(value) {
@@ -519,3 +572,5 @@ if (savedToken) {
   nodes.token.value = savedToken;
   connect();
 }
+
+

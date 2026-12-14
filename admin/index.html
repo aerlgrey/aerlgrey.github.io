@@ -1,17 +1,20 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Project admin</title>
+  <title>Project admin — Field Notes</title>
   <meta name="robots" content="noindex, nofollow">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../styles.css">
   <link rel="stylesheet" href="admin.css">
 </head>
 <body>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="logo" href="../">Your Name</a>
+      <a class="logo" href="../">D. Alwin / Field Notes</a>
       <span class="admin-badge">Project admin</span>
     </div>
   </header>
@@ -35,7 +38,7 @@
         <details class="help">
           <summary>Where do I get a token?</summary>
           <ol>
-            <li>Open GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens.</li>
+            <li>Open GitHub &rarr; Settings &rarr; Developer settings &rarr; Personal access tokens &rarr; Fine-grained tokens.</li>
             <li>Generate a new token and limit it to this repository.</li>
             <li>Under repository permissions, set <strong>Contents</strong> to <strong>Read and write</strong>.</li>
             <li>Copy the token and paste it above.</li>
@@ -48,7 +51,7 @@
         </label>
 
         <div>
-          <button class="button" type="submit">Connect</button>
+          <button class="button button-solid" type="submit">Connect</button>
         </div>
         <p class="status" id="connect-status" role="status" aria-live="polite"></p>
       </form>
@@ -83,8 +86,32 @@
         </label>
 
         <label>
+          Status <span class="muted">(the case-file stamp)</span>
+          <select id="status">
+            <option value="active">Active</option>
+            <option value="dormant">Dormant</option>
+            <option value="reopened">Reopened</option>
+            <option value="archived">Archived</option>
+            <option value="abandoned">Abandoned</option>
+            <option value="idea">Idea</option>
+            <option value="">No stamp</option>
+          </select>
+        </label>
+
+        <div class="date-row">
+          <label>
+            Started <span class="muted">(for the timeline)</span>
+            <input id="started" type="month">
+          </label>
+          <label>
+            Last touched <span class="muted">(for the timeline)</span>
+            <input id="lastTouched" type="month">
+          </label>
+        </div>
+
+        <label>
           Tags <span class="muted">(comma separated)</span>
-          <input id="tags" type="text" placeholder="TypeScript, Node.js">
+          <input id="tags" type="text" placeholder="Python, CLI">
         </label>
 
         <label>
@@ -100,7 +127,7 @@
         <p class="status" id="form-error" role="alert"></p>
 
         <div class="actions">
-          <button class="button" type="submit" id="submit-project">Add project</button>
+          <button class="button button-solid" type="submit" id="submit-project">Add project</button>
           <button class="button button-ghost" type="button" id="cancel-edit" hidden>Cancel</button>
         </div>
       </form>
@@ -118,7 +145,7 @@
           Commit message
           <input id="commit-message" type="text" value="Update portfolio projects">
         </label>
-        <button class="button" type="button" id="save" disabled>Save changes</button>
+        <button class="button button-solid" type="button" id="save" disabled>Save changes</button>
         <p class="status" id="save-status" role="status" aria-live="polite"></p>
       </div>
     </section>

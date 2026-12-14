@@ -1,33 +1,36 @@
-/* Admin-only styles. Reuses the design tokens and base styles from ../styles.css. */
+﻿/* Admin-only styles. Reuses the design tokens and base styles from ../styles.css. */
 
 .admin-main {
   display: grid;
   gap: 1.5rem;
-  max-width: 46rem;
+  max-width: 48rem;
   padding-block: 2.5rem 5rem;
 }
 
 .admin-badge {
   font-family: var(--font-mono);
-  font-size: 0.78rem;
-  letter-spacing: 0.08em;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: var(--accent);
 }
 
 .panel {
   padding: clamp(1.25rem, 4vw, 2rem);
   background: var(--surface);
   border: 1px solid var(--border);
+  border-top: 2px solid #5a4a35;
   border-radius: var(--radius);
 }
 
 .panel h1 {
-  font-size: 1.5rem;
+  font-family: var(--font-serif);
+  font-size: 1.7rem;
+  letter-spacing: -0.01em;
 }
 
 .panel h2 {
-  font-size: 1.15rem;
+  font-size: 0.9rem;
   margin-bottom: 0.75rem;
 }
 
@@ -40,8 +43,10 @@
 label {
   display: grid;
   gap: 0.4rem;
-  font-size: 0.9rem;
-  font-weight: 500;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  letter-spacing: 0.04em;
+  color: var(--muted);
 }
 
 label .muted {
@@ -50,25 +55,34 @@ label .muted {
 
 input[type="text"],
 input[type="url"],
-input[type="password"] {
+input[type="password"],
+select {
   width: 100%;
-  padding: 0.6rem 0.75rem;
+  padding: 0.7rem 0.8rem;
   background: var(--bg);
   color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
   font: inherit;
-  font-size: 0.95rem;
+  font-family: var(--font-serif);
+  font-size: 0.98rem;
 }
 
-input:focus-visible {
+select {
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+
+input:focus-visible,
+select:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
 
 .muted {
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: 0.86rem;
 }
 
 code {
@@ -77,20 +91,24 @@ code {
 }
 
 .help {
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   color: var(--muted);
 }
 
 .help summary {
   cursor: pointer;
   color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  letter-spacing: 0.03em;
 }
 
 .help ol {
-  margin: 0.6rem 0 0;
+  margin: 0.75rem 0 0;
   padding-left: 1.25rem;
   display: grid;
-  gap: 0.3rem;
+  gap: 0.35rem;
+  line-height: 1.7;
 }
 
 /* ---- Toolbar ---------------------------------------------------------- */
@@ -106,7 +124,9 @@ code {
 
 .repo-info {
   margin: 0;
-  font-size: 0.9rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--text);
 }
 
 .repo-info .muted {
@@ -137,7 +157,7 @@ code {
 
 .admin-list {
   display: grid;
-  gap: 0.6rem;
+  gap: 0.65rem;
   margin: 1rem 0 0;
   padding: 0;
   list-style: none;
@@ -148,22 +168,60 @@ code {
   align-items: flex-start;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.85rem 1rem;
+  padding: 0.95rem 1rem;
   background: var(--bg);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius);
 }
+
+.admin-item-main {
+  min-width: 0;
+}
+
+.admin-item-title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.2rem;
+}
+
+.admin-item strong {
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  color: var(--text);
+}
+
+.admin-stamp {
+  display: inline-block;
+  padding: 0.18rem 0.4rem;
+  border: 1px solid rgba(168, 160, 150, 0.45);
+  border-radius: 2px;
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #b8ab97;
+}
+
+.admin-stamp-active { color: #86c9a8; border-color: rgba(134, 201, 168, 0.55); }
+.admin-stamp-dormant { color: #d4a46a; border-color: rgba(212, 164, 106, 0.55); }
+.admin-stamp-reopened { color: #8ec8d8; border-color: rgba(142, 200, 216, 0.55); }
+.admin-stamp-archived,
+.admin-stamp-abandoned { color: #a8a096; border-color: rgba(168, 160, 150, 0.5); }
+.admin-stamp-idea { color: #c9b3df; border-color: rgba(201, 179, 223, 0.5); }
 
 .admin-item p {
   margin: 0;
   font-size: 0.9rem;
+  color: var(--muted);
 }
 
 .admin-item .tags {
   margin-top: 0.35rem;
   font-family: var(--font-mono);
-  font-size: 0.75rem;
-  color: var(--muted);
+  font-size: 0.7rem;
+  color: var(--ink-faint);
 }
 
 .admin-item-actions {
@@ -175,13 +233,14 @@ code {
 }
 
 .admin-item-actions button {
-  padding: 0.2rem 0.5rem;
+  padding: 0.28rem 0.55rem;
   background: transparent;
   color: var(--muted);
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: var(--radius);
   font: inherit;
-  font-size: 0.8rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
   cursor: pointer;
 }
 
@@ -196,8 +255,8 @@ code {
 }
 
 .admin-item-actions button[data-action="delete"]:hover {
-  color: #dc2626;
-  border-color: #dc2626;
+  color: #e07a7a;
+  border-color: #a04a4a;
 }
 
 /* ---- Save bar --------------------------------------------------------- */
@@ -227,26 +286,17 @@ code {
 .status {
   min-height: 1.4em;
   margin: 0;
-  font-size: 0.9rem;
+  font-size: 0.84rem;
+  font-family: var(--font-mono);
   color: var(--muted);
 }
 
 .status[data-kind="error"] {
-  color: #b91c1c;
+  color: #f0a0a0;
 }
 
 .status[data-kind="success"] {
-  color: #15803d;
-}
-
-@media (prefers-color-scheme: dark) {
-  .status[data-kind="error"] {
-    color: #ff8a8a;
-  }
-
-  .status[data-kind="success"] {
-    color: #6ee7a0;
-  }
+  color: #9ad1b5;
 }
 
 @media (max-width: 34rem) {
@@ -257,4 +307,35 @@ code {
   .admin-item-actions {
     justify-content: flex-start;
   }
+}
+/* date fields */
+.date-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 1rem;
+}
+
+input[type="month"] {
+  width: 100%;
+  padding: 0.7rem 0.8rem;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  font: inherit;
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+}
+
+input[type="month"]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.admin-item .meta-line {
+  margin-top: 0.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: #8a8278;
+  letter-spacing: 0.02em;
 }
