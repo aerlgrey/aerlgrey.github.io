@@ -393,6 +393,7 @@ code {
   font-size: 1.7rem;
   line-height: 1.1;
   letter-spacing: -0.01em;
+  color: var(--widget-color);
 }
 
 .widget-count {
