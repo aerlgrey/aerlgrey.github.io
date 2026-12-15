@@ -97,6 +97,28 @@ function renderProject(project, index) {
   const body = document.createElement("div");
   body.className = "project-body";
 
+  if (tags.length > 0) {
+    const tagBar = document.createElement("div");
+    tagBar.className = "project-tags";
+    tagBar.setAttribute("aria-label", "Tags");
+
+    const tagLabel = document.createElement("span");
+    tagLabel.className = "project-tags-label";
+    tagLabel.textContent = "Tags";
+
+    const tagList = document.createElement("ul");
+    tagList.className = "project-tag-list";
+    tags.forEach((tag) => {
+      const tagItem = document.createElement("li");
+      tagItem.className = "project-tag";
+      tagItem.textContent = tag;
+      tagList.append(tagItem);
+    });
+
+    tagBar.append(tagLabel, tagList);
+    body.append(tagBar);
+  }
+
   const overviewHeading = document.createElement("h2");
   overviewHeading.textContent = "Overview";
 
@@ -127,7 +149,6 @@ function renderProject(project, index) {
   const details = document.createElement("dl");
   if (started) addMeta(details, "Started", started);
   if (lastTouched) addMeta(details, "Last touched", lastTouched);
-  if (tags.length > 0) addMeta(details, "Tags", tags.join(" · "));
   if (details.children.length > 0) meta.append(details);
 
   const links = document.createElement("div");
@@ -138,7 +159,12 @@ function renderProject(project, index) {
   if (repoUrl && repoUrl !== liveUrl) links.append(externalLink(repoUrl, "Source"));
   if (links.children.length > 0) meta.append(links);
 
-  layout.append(body, meta);
+  if (meta.children.length > 0) {
+    layout.append(body, meta);
+  } else {
+    layout.classList.add("project-layout-plain");
+    layout.append(body);
+  }
   sheet.replaceChildren(header, layout);
 }
 
