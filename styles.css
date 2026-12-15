@@ -8,12 +8,12 @@
   --text: #e7dcc8;
   --muted: #a79b89;
   --ink-faint: #7a7165;
-  --accent: #d8893a;       /* TVA amber */
-  --accent-soft: #b86f2f;
+  --accent: #6faeb2;       /* muted aqua splash, Pantone COTY 2027 nod */
+  --accent-soft: #558f93;
   --teal: #7fb3a2;         /* status widget pen */
   --border: #36312a;
   --border-strong: #4a4338;
-  --rule: rgba(216, 137, 58, 0.12);
+  --rule: rgba(111, 174, 178, 0.10);
   --grid: rgba(231, 220, 200, 0.035);
 
   --radius: 3px;
@@ -66,7 +66,7 @@ body::before {
   left: min(4.5vw, 3.5rem);
   bottom: 0;
   width: 1px;
-  background: rgba(216, 137, 58, 0.18);
+  background: rgba(111, 174, 178, 0.16);
   pointer-events: none;
   z-index: 0;
 }
@@ -104,12 +104,12 @@ p {
 
 a {
   color: var(--accent);
-  text-decoration-color: rgba(216, 137, 58, 0.4);
+  text-decoration-color: rgba(111, 174, 178, 0.4);
   text-underline-offset: 3px;
 }
 
 a:hover {
-  color: #efaa62;
+  color: #9fd2d5;
   text-decoration-color: currentColor;
 }
 
@@ -151,7 +151,7 @@ code {
   right: 0;
   bottom: -3px;
   height: 1px;
-  background: rgba(216, 137, 58, 0.18);
+  background: rgba(111, 174, 178, 0.16);
 }
 
 .header-inner {
@@ -211,7 +211,7 @@ code {
   display: inline-block;
   margin-bottom: 1.25rem;
   padding-bottom: 0.6rem;
-  border-bottom: 1px solid rgba(216, 137, 58, 0.35);
+  border-bottom: 1px solid rgba(111, 174, 178, 0.3);
 }
 
 .section p {
@@ -227,6 +227,8 @@ code {
 
 /* ---- Hero ------------------------------------------------------------ */
 .hero {
+  --accent: #d8893a;
+  --accent-soft: #b86f2f;
   padding-block: clamp(3.5rem, 10vw, 6.5rem);
   padding-bottom: clamp(2rem, 5vw, 3.5rem);
 }
@@ -307,9 +309,26 @@ code {
 }
 
 .button-solid:hover {
+  background: #90c8cb;
+  border-color: #90c8cb;
+  color: #141311;
+}
+
+.hero .button-solid:hover {
   background: #e89a52;
   border-color: #e89a52;
   color: #141311;
+}
+
+.hero .button:hover {
+  background: var(--accent);
+  color: #141311;
+}
+
+.hero .button-ghost:hover {
+  background: transparent;
+  border-color: var(--muted);
+  color: var(--text);
 }
 
 .button-ghost {
@@ -521,7 +540,7 @@ code {
 .margin-note {
   margin: 0 0 1.5rem;
   padding: 0.85rem 0 0 1rem;
-  border-left: 1px solid rgba(216, 137, 58, 0.35);
+  border-left: 1px solid rgba(111, 174, 178, 0.3);
   font-family: var(--font-mono);
   font-size: 0.72rem;
   line-height: 1.75;
