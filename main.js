@@ -80,7 +80,7 @@ function createCard(project, index) {
   headingWrap.append(indexLabel);
 
   const heading = document.createElement("h3");
-  heading.append(internalLink(detailUrl, title || "Untitled project"));
+  heading.append(internalLink(detailUrl, title || "Untitled project", true));
   headingWrap.append(heading);
   header.append(headingWrap);
 
@@ -110,7 +110,7 @@ function createCard(project, index) {
     links.className = "card-links";
     for (const action of actions) {
       links.append(action.internal
-        ? internalLink(action.href, action.label)
+        ? internalLink(action.href, action.label, true)
         : externalLink(action.href, action.label));
     }
     item.append(links);
@@ -217,7 +217,7 @@ function widgetItem(entry) {
   const title = document.createElement("span");
   title.className = "widget-item-title";
   if (entry.href) {
-    title.append(internalLink(entry.href, entry.title));
+    title.append(internalLink(entry.href, entry.title, true));
   } else {
     title.textContent = entry.title;
   }
@@ -334,10 +334,14 @@ function slugify(value) {
     .slice(0, 80);
 }
 
-function internalLink(href, label) {
+function internalLink(href, label, newTab = false) {
   const link = document.createElement("a");
   link.href = href;
   link.textContent = label;
+  if (newTab) {
+    link.target = "_blank";
+    link.rel = "noopener";
+  }
   return link;
 }
 
