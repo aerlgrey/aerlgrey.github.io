@@ -1,10 +1,9 @@
 {
-  "lead": "I consider myself a multipotentialist. Data science, web development, an IoT project for civil engineering students, a natural language processing model I hoped could benefit my community. On paper it looks like someone who can't commit.",
+  "lead": "I consider myself a multipotentialist (sounds nicer than jack of all trades). Whether it's tinkering with process automation, web development, IoT, or a natural language processing model I hoped could benefit my community, on paper it looks like someone who can't commit.",
   "paragraphs": [
-    "But when I look back, it's the same thing every time. I notice something small, sometimes even trivial — a smell, a river, the way people here slide between Malay and English mid-sentence — and a question gets stuck in my head. Why does it work like that? Could I measure it? Could I make it visible? I don't set out to build anything. I just can't leave the question alone, and building is how I stop thinking about it.",
-    "I am currently majoring in Data Science at Swinburne Sarawak. Honestly because I thought I should further my education in the same course I chose when I finished SPM.",
-    "I'm much better at starting than finishing. Somewhere on my GitHub there are repos I was obsessed with for two weeks and haven't opened since. One of my projects is literally a tool to nag me about them. I haven't decided if that's a joke or a cry for help.",
-    "What I'm learning is that the unfinished things aren't wasted. [see margin] This site is where I'm keeping all of it: the finished things, the half-finished things, and the strange ones. If any of it makes you curious, or you have a question of your own you can't let go of, do hit me up somewhere."
+    "But then I realized it's the same pattern every time. I notice something trivial, question it, notice a problem, then initiate a discussion with an LLM. Then I explore if the problem can be solved using computer science, and hopefully it looks nice on my portfolio.",
+    "I'm much better at starting than finishing. Somewhere on my GitHub there are repos I was obsessed with for two weeks and haven't opened since. One of my projects is literally a tool to nag me about them. (Ironically has been a work-in-progress for months, so joke's on me.)",
+    "What I'm learning is that the unfinished things aren't wasted. This site is where I'm keeping all of it: the finished things, the half-finished things, and the strange ones. If any of it makes you curious, or you have a question of your own you can't let go of, do hit me up somewhere."
   ],
   "marginNotes": [
     {
@@ -14,8 +13,8 @@
     {
       "label": "education",
       "text": [
-        "Bachelor of Computer Science (Data Science) - Swinburne University of Technology, Sarawak Campus.",
-        "Diploma in Computer Science - Universiti Teknologi MARA (UiTM), Sarawak Campus."
+        "Bachelor of Computer Science (Data Science) - Swinburne University of Technology, Sarawak Campus. [2026 - Present]",
+        "Diploma in Computer Science - Universiti Teknologi MARA (UiTM), Sarawak Campus. [2023-2026]"
       ]
     },
     {
