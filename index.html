@@ -27,8 +27,52 @@
 
   <main id="top">
     <!-- Hero -->
-    <section class="hero container">
-      <p class="eyebrow">Kuching-based</p>
+    <section class="hero">
+      <div class="hero-timeline" aria-hidden="true">
+        <svg class="hero-timeline-svg" viewBox="0 0 1200 620" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" focusable="false">
+          <defs>
+            <filter id="timeline-glow" x="-5%" y="-40%" width="110%" height="180%">
+              <feGaussianBlur stdDeviation="2.5" result="blur"/>
+              <feMerge>
+                <feMergeNode in="blur"/>
+                <feMergeNode in="SourceGraphic"/>
+              </feMerge>
+            </filter>
+          </defs>
+
+          <!-- Branch offshoots -->
+          <path d="M 90 350 C 190 350, 230 205, 360 205 L 640 205 C 760 205, 800 350, 900 350" class="timeline-branch timeline-branch-aqua"/>
+          <path d="M 600 350 C 690 350, 730 475, 840 475 L 1040 475 C 1110 475, 1140 350, 1190 350" class="timeline-branch timeline-branch-amber"/>
+          <path d="M 360 205 C 430 205, 460 265, 520 265 L 640 265 C 700 265, 730 350, 780 350" class="timeline-branch timeline-branch-muted"/>
+
+          <!-- Main sacred timeline -->
+          <path d="M -40 350 L 1240 350" class="timeline-main-glow"/>
+          <path d="M -40 350 L 1240 350" class="timeline-main"/>
+
+          <!-- Nodes / commits -->
+          <circle cx="120" cy="350" r="4" class="timeline-node"/>
+          <circle cx="210" cy="350" r="4.5" class="timeline-node"/>
+          <circle cx="360" cy="205" r="3.5" class="timeline-node timeline-node-aqua"/>
+          <circle cx="520" cy="265" r="3" class="timeline-node timeline-node-muted"/>
+          <circle cx="640" cy="205" r="3.5" class="timeline-node timeline-node-aqua"/>
+          <circle cx="780" cy="350" r="4.5" class="timeline-node"/>
+          <circle cx="900" cy="350" r="4" class="timeline-node"/>
+          <circle cx="840" cy="475" r="3.5" class="timeline-node timeline-node-amber"/>
+          <circle cx="1040" cy="475" r="3" class="timeline-node timeline-node-amber"/>
+          <circle cx="1110" cy="350" r="4" class="timeline-node"/>
+          <circle cx="1160" cy="350" r="5" class="timeline-node timeline-node-current"/>
+          <circle cx="1160" cy="350" r="2" class="timeline-node-core"/>
+
+          <!-- Labels -->
+          <text x="40" y="330" class="timeline-label timeline-label-main">main</text>
+          <text x="362" y="190" class="timeline-label timeline-label-aqua">feat/question</text>
+          <text x="842" y="500" class="timeline-label timeline-label-amber">experiment</text>
+          <text x="1130" y="330" class="timeline-label timeline-label-main">now</text>
+        </svg>
+      </div>
+
+      <div class="container hero-inner">
+        <p class="eyebrow">Kuching-based</p>
       <h1>Daniel Alwin</h1>
       <p class="hero-sub">Data science student &middot; Swinburne Sarawak &middot; still figuring it out</p>
       <p class="lede">
@@ -69,6 +113,7 @@
 
         <p class="widget-footnote" id="widget-footnote">from data/projects.json &middot; a count, not a score</p>
       </section>
+      </div>
     </section>
 
     <!-- About -->
