@@ -4,9 +4,13 @@
     "slug": "smart-statement-rpa",
     "description": "An RPA solution I developed during my internship at the Sarawak Economic Development Corporation (SEDC).",
     "overview": "",
-    "tags": ["RPA", "Automation"],
+    "tags": [
+      "Robotic Process Automation (RPA)",
+      "Microsoft Power Apps",
+      "Finance"
+    ],
     "url": "",
     "repo": "",
-    "status": "active"
+    "status": "completed"
   }
 ]
