@@ -89,8 +89,18 @@
           </label>
 
           <label>
-            Description
+            Description <span class="muted">(one line, shown on the card)</span>
             <input id="description" type="text" required>
+          </label>
+
+          <label>
+            Slug <span class="muted">(optional — the case-file URL, e.g. smart-statement-rpa)</span>
+            <input id="slug" type="text" spellcheck="false" placeholder="auto from title">
+          </label>
+
+          <label>
+            Overview <span class="muted">(the full write-up on the project page — blank line between paragraphs)</span>
+            <textarea id="overview" rows="8" spellcheck="true"></textarea>
           </label>
 
           <label>

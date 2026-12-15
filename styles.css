@@ -957,3 +957,129 @@ code {
     opacity: 0.14;
   }
 }
+/* ---- Project detail page --------------------------------------------- */
+.project-main {
+  padding-block: 2.5rem 5rem;
+}
+
+.back-link {
+  display: inline-block;
+  margin-bottom: 2rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--muted);
+}
+
+.back-link:hover {
+  color: var(--accent);
+}
+
+.project-header {
+  padding-bottom: 1.5rem;
+  margin-bottom: 2rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.project-header .section-label {
+  margin-bottom: 0.75rem;
+}
+
+.project-title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.project-title-row h1 {
+  max-width: 22ch;
+  margin-bottom: 0.75rem;
+  font-size: clamp(2rem, 5vw, 3.4rem);
+}
+
+.project-summary {
+  max-width: 62ch;
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.7;
+  color: #ddd0b8;
+}
+
+.project-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 16rem);
+  gap: 2.5rem 3rem;
+  align-items: start;
+}
+
+.project-body h2 {
+  margin-bottom: 1rem;
+}
+
+.project-overview p {
+  max-width: 62ch;
+  line-height: 1.8;
+  color: var(--muted);
+  white-space: pre-line;
+}
+
+.project-overview p:last-child {
+  margin-bottom: 0;
+}
+
+.project-meta {
+  padding: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 2px solid var(--accent-soft);
+  border-radius: var(--radius);
+}
+
+.project-meta dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.55rem 0.8rem;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+}
+
+.project-meta dt {
+  color: var(--ink-faint);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.project-meta dd {
+  margin: 0;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.project-links {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+}
+
+.project-links a {
+  color: var(--accent);
+}
+
+@media (max-width: 48rem) {
+  .project-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .project-title-row {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+  }
+}

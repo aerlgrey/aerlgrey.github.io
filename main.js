@@ -68,6 +68,7 @@ function createCard(project, index) {
 
   const liveUrl = safeUrl(project.url);
   const repoUrl = safeUrl(project.repo);
+  const detailUrl = projectPageUrl(project, index);
 
   const header = document.createElement("div");
   header.className = "card-header";
@@ -79,12 +80,7 @@ function createCard(project, index) {
   headingWrap.append(indexLabel);
 
   const heading = document.createElement("h3");
-  const primaryUrl = liveUrl || repoUrl;
-  if (primaryUrl) {
-    heading.append(externalLink(primaryUrl, title || "Untitled project"));
-  } else {
-    heading.textContent = title || "Untitled project";
-  }
+  heading.append(internalLink(detailUrl, title || "Untitled project"));
   headingWrap.append(heading);
   header.append(headingWrap);
 
@@ -105,7 +101,7 @@ function createCard(project, index) {
     item.append(tagLine);
   }
 
-  const actions = [];
+  const actions = [{ href: detailUrl, label: "Open file", internal: true }];
   if (liveUrl) actions.push({ href: liveUrl, label: "Live site" });
   if (repoUrl && repoUrl !== liveUrl) actions.push({ href: repoUrl, label: "Source" });
 
@@ -113,7 +109,9 @@ function createCard(project, index) {
     const links = document.createElement("p");
     links.className = "card-links";
     for (const action of actions) {
-      links.append(externalLink(action.href, action.label));
+      links.append(action.internal
+        ? internalLink(action.href, action.label)
+        : externalLink(action.href, action.label));
     }
     item.append(links);
   }
@@ -163,6 +161,7 @@ function renderWidgets(projects) {
     const entry = {
       title: String(project?.title ?? "").trim() || `Project ${index + 1}`,
       status,
+      href: projectPageUrl(project, index),
     };
     if (ONGOING_STATUSES.has(status)) ongoing.push(entry);
     else if (COMPLETE_STATUSES.has(status)) complete.push(entry);
@@ -217,7 +216,11 @@ function widgetItem(entry) {
 
   const title = document.createElement("span");
   title.className = "widget-item-title";
-  title.textContent = entry.title;
+  if (entry.href) {
+    title.append(internalLink(entry.href, entry.title));
+  } else {
+    title.textContent = entry.title;
+  }
 
   const status = document.createElement("span");
   status.className = "widget-item-status";
@@ -312,6 +315,30 @@ function setAboutParagraphText(node, text) {
       node.append(document.createTextNode(part));
     }
   }
+}
+
+function projectPageUrl(project, index) {
+  const slug = typeof project.slug === "string" && project.slug.trim()
+    ? slugify(project.slug)
+    : slugify(project.title) || `project-${index + 1}`;
+  return `project.html?slug=${encodeURIComponent(slug)}`;
+}
+
+function slugify(value) {
+  return String(value ?? "")
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 80);
+}
+
+function internalLink(href, label) {
+  const link = document.createElement("a");
+  link.href = href;
+  link.textContent = label;
+  return link;
 }
 
 function externalLink(href, label) {

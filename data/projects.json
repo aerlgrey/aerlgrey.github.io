@@ -1,7 +1,9 @@
 [
   {
     "title": "Smart Statement | Robotic Process Automation Solution",
+    "slug": "smart-statement-rpa",
     "description": "An RPA solution I developed during my internship at the Sarawak Economic Development Corporation (SEDC).",
+    "overview": "",
     "tags": ["RPA", "Automation"],
     "url": "",
     "repo": "",

@@ -41,6 +41,8 @@ const nodes = {
   editingIndex: $("editing-index"),
   title: $("title"),
   description: $("description"),
+  slug: $("slug"),
+  overview: $("overview"),
   status: $("status"),
   started: $("started"),
   lastTouched: $("lastTouched"),
@@ -466,6 +468,13 @@ function buildRow(project, index) {
     info.append(meta);
   }
 
+  const page = document.createElement("p");
+  page.className = "meta-line";
+  page.textContent = `${project.slug ? `/${project.slug}` : "/auto slug"} · ${
+    project.overview ? "overview filed" : "no overview yet"
+  }`;
+  info.append(page);
+
   const actions = document.createElement("div");
   actions.className = "admin-item-actions";
   actions.append(
@@ -564,6 +573,8 @@ function handleSubmit(event) {
   const update = {
     title,
     description,
+    overview: nodes.overview.value.trim(),
+    slug: slugify(nodes.slug.value.trim() || title),
     tags: nodes.tags.value
       .split(",")
       .map((tag) => tag.trim())
@@ -599,6 +610,8 @@ function startEditing(index) {
   nodes.editingIndex.value = String(index);
   nodes.title.value = project.title;
   nodes.description.value = project.description;
+  nodes.slug.value = project.slug || "";
+  nodes.overview.value = project.overview || "";
   nodes.tags.value = project.tags.join(", ");
   nodes.url.value = project.url;
   nodes.repoUrl.value = project.repo;
@@ -791,12 +804,16 @@ function normalizeProject(value) {
     ...project,
     title: String(project.title ?? "").trim(),
     description: String(project.description ?? "").trim(),
+    overview: String(project.overview ?? "").trim(),
     tags: Array.isArray(project.tags)
       ? project.tags.map((tag) => String(tag).trim()).filter(Boolean)
       : [],
     url: String(project.url ?? "").trim(),
     repo: String(project.repo ?? "").trim(),
   };
+  const slug = slugify(String(project.slug ?? "").trim() || normalized.title);
+  if (slug) normalized.slug = slug;
+  else delete normalized.slug;
   const status = String(project.status ?? "").trim().toLowerCase();
   if (status) normalized.status = status;
   else delete normalized.status;
@@ -845,8 +862,17 @@ function normalizeAbout(value) {
   };
 }
 
-function isWebUrl(value) {
-  try {
+function slugify(value) {
+  return String(value ?? "")
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 80);
+}
+
+function isWebUrl(value) {  try {
     const url = new URL(value);
     return url.protocol === "http:" || url.protocol === "https:";
   } catch {

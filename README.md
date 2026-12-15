@@ -11,8 +11,10 @@ JSON files and editable from a browser-only admin page.
 ```
 .
 ├── index.html          # Homepage: hero, about, projects, contact
+├── project.html        # A single project case file (reads ?slug=)
 ├── styles.css          # Design tokens, layout, light/dark theme
 ├── main.js             # Renders project cards and About copy from JSON
+├── project.js          # Renders one project page from the same JSON
 ├── data/
 │   ├── projects.json   # The only place projects live
 │   └── about.json      # Lead, paragraphs, and margin notes for "The person"
@@ -40,8 +42,10 @@ Visit `https://aerlgrey.github.io/admin/` and connect with a GitHub token.
 3. Under **Repository permissions**, set **Contents** to **Read and write**.
 4. Copy the token, paste it into the admin page, and click **Connect**.
 
-From there you can add, edit, reorder, and delete projects. Switch to the
-**The person** tab to change the lead paragraph, body paragraphs, and margin
+From there you can add, edit, reorder, and delete projects. Each project has a
+**Slug** (its case-file address) and an **Overview** (the full write-up on its
+own page); leave the slug blank and it is generated from the title. Switch to
+the **The person** tab to change the lead paragraph, body paragraphs, and margin
 notes that appear in the About section. Nothing is published until you click
 **Save changes**, which commits to the repository directly from your browser.
 The live site picks it up within about a minute.
@@ -62,17 +66,20 @@ Add an object to the array in `data/projects.json`:
 ```json
 {
   "title": "Project name",
+  "slug": "project-name",
   "description": "One line about what it does.",
+  "overview": "The longer write-up.\n\nA blank line starts a new paragraph.",
   "tags": ["TypeScript", "Node.js"],
   "url": "https://example.com",
   "repo": "https://github.com/you/project"
 }
 ```
 
-`url` and `repo` are optional; `tags` may be empty. `status` drives the stamp,
-the ongoing/completed widgets, and can be `active`, `reopened`, `dormant`,
-`idea`, `completed`, `archived`, or `abandoned`. Order in the file is the order
-on the page. Then commit and push.
+`slug`, `url`, `repo`, and `overview` are optional; `tags` may be empty.
+`overview` feeds the project's own page at `project.html?slug=project-name`.
+`status` drives the stamp, the ongoing/completed widgets, and can be `active`,
+`reopened`, `dormant`, `idea`, `completed`, `archived`, or `abandoned`. Order in
+the file is the order on the page. Then commit and push.
 
 ## Local preview
 
@@ -108,7 +115,7 @@ branch and the site goes live — no workflow or configuration needed.
 
 ## Project data and indexing
 
-Cards are rendered in the browser, so project names are not in the raw HTML.
-Search engines that execute JavaScript will still see them; if you later need
-project pages to be indexed perfectly, the data file makes it easy to add a
-build step that pre-renders them.
+Cards and case files are rendered in the browser, so project names are not in
+the raw HTML. Search engines that execute JavaScript will still see them. If
+you ever need project pages indexed perfectly, the data file makes it easy to
+add a build step that pre-renders them.
