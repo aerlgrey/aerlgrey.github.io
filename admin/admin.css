@@ -288,7 +288,7 @@ code {
 }
 
 .admin-stamp-active { color: #86c9a8; border-color: rgba(134, 201, 168, 0.55); }
-.admin-stamp-completed { color: #9ad1b5; border-color: rgba(154, 209, 181, 0.55); }
+.admin-stamp-completed { color: #d8c7a8; border-color: rgba(216, 199, 168, 0.55); }
 .admin-stamp-dormant { color: #d4a46a; border-color: rgba(212, 164, 106, 0.55); }
 .admin-stamp-reopened { color: #8ec8d8; border-color: rgba(142, 200, 216, 0.55); }
 .admin-stamp-archived,

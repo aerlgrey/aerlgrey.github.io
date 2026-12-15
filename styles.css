@@ -366,8 +366,8 @@ code {
 }
 
 .widget-complete {
-  --widget-color: #d8893a;
-  --widget-glow: rgba(216, 137, 58, 0.14);
+  --widget-color: #cbb89a;
+  --widget-glow: rgba(203, 184, 154, 0.14);
 }
 
 .widget-header {
@@ -454,7 +454,7 @@ code {
 .widget-item[data-status="reopened"] { --item-color: #8ec8d8; }
 .widget-item[data-status="dormant"] { --item-color: #d4a46a; }
 .widget-item[data-status="idea"] { --item-color: #c9b3df; }
-.widget-item[data-status="completed"] { --item-color: #9ad1b5; }
+.widget-item[data-status="completed"] { --item-color: #d8c7a8; }
 .widget-item[data-status="archived"] { --item-color: #a8a096; }
 
 .widget-item-dot {
@@ -838,7 +838,7 @@ code {
 }
 /* ---- Completed stamp -------------------------------------------------- */
 .status-stamp-completed {
-  color: #9ad1b5;
-  border-color: rgba(154, 209, 181, 0.65);
-  box-shadow: inset 0 0 0 1px rgba(154, 209, 181, 0.12);
+  color: #d8c7a8;
+  border-color: rgba(216, 199, 168, 0.65);
+  box-shadow: inset 0 0 0 1px rgba(216, 199, 168, 0.12);
 }
