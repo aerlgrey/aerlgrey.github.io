@@ -545,6 +545,7 @@ code {
   font-size: 0.72rem;
   line-height: 1.75;
   color: #a89e8f;
+  white-space: pre-line;
 }
 
 .margin-note-label {

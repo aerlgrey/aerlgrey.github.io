@@ -501,7 +501,7 @@ function buildAboutRow(kind, item, index) {
   info.append(titleRow);
 
   const preview = document.createElement("p");
-  preview.textContent = kind === "paragraph" ? item : item.text;
+  preview.textContent = kind === "paragraph" ? item : marginTextLines(item.text).join("\n");
   info.append(preview);
 
   const actions = document.createElement("div");
@@ -638,7 +638,7 @@ function startAboutEditing(kind, index = null) {
 
   nodes.aboutEntryText.value = item === null
     ? ""
-    : kind === "paragraph" ? item : item.text;
+    : kind === "paragraph" ? item : marginTextLines(item.text).join("\n");
   nodes.aboutEntryLabel.value = item === null || kind !== "margin" ? "" : item.label;
   aboutError("");
   render();
@@ -658,7 +658,7 @@ function handleAboutSubmit(event) {
   const editing = state.aboutEditing;
   const kind = editing?.kind || "paragraph";
   const value = kind === "margin"
-    ? { label: nodes.aboutEntryLabel.value.trim(), text }
+    ? { label: nodes.aboutEntryLabel.value.trim(), text: normalizeMarginText(text.split(/\r?\n/)) }
     : text;
   const list = aboutList(kind);
 
@@ -809,6 +809,21 @@ function normalizeProject(value) {
   return normalized;
 }
 
+function normalizeMarginText(value) {
+  if (Array.isArray(value)) {
+    const lines = value.map((line) => String(line).trim()).filter(Boolean);
+    if (lines.length > 1) return lines;
+    return lines[0] || "";
+  }
+  return String(value ?? "").trim();
+}
+
+function marginTextLines(value) {
+  if (Array.isArray(value)) return value.map((line) => String(line).trim()).filter(Boolean);
+  const text = String(value ?? "").trim();
+  return text ? [text] : [];
+}
+
 function normalizeAbout(value) {
   const about = value && typeof value === "object" && !Array.isArray(value) ? value : {};
   return {
@@ -822,10 +837,10 @@ function normalizeAbout(value) {
           const value = note && typeof note === "object" ? note : {};
           return {
             label: String(value.label ?? "").trim(),
-            text: String(value.text ?? "").trim(),
+            text: normalizeMarginText(value.text),
           };
         })
-        .filter((note) => note.label || note.text)
+        .filter((note) => note.label || marginTextLines(note.text).length > 0)
       : [],
   };
 }

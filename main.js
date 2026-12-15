@@ -281,8 +281,17 @@ function renderAbout(about) {
       const label = document.createElement("span");
       label.className = "margin-note-label";
       label.textContent = String(note.label ?? "").trim();
+      item.append(label);
 
-      item.append(label, document.createTextNode(String(note.text ?? "").trim()));
+      const lines = Array.isArray(note.text)
+        ? note.text.map((line) => String(line).trim()).filter(Boolean)
+        : String(note.text ?? "").split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+
+      lines.forEach((line, index) => {
+        if (index > 0) item.append(document.createElement("br"));
+        item.append(document.createTextNode(line));
+      });
+
       fragment.append(item);
     });
     marginNotes.replaceChildren(fragment);

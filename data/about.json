@@ -8,16 +8,19 @@
   ],
   "marginNotes": [
     {
-      "label": "multipotentialist",
-      "text": "The “multipotentialist” label is useful, but the real pattern is simpler: notice → question → build → (sometimes) move on."
+      "label": "proudly born in",
+      "text": "Kuching, Sarawak."
     },
     {
-      "label": "open loop",
-      "text": "[A specific example of something an abandoned project taught you that you used later — worth filling in.]"
+      "label": "education",
+      "text": [
+        "Bachelor of Computer Science (Data Science) - Swinburne University of Technology, Sarawak Campus.",
+        "Diploma in Computer Science - Universiti Teknologi MARA (UiTM), Sarawak Campus."
+      ]
     },
     {
-      "label": "location",
-      "text": "Kuching, Sarawak. The river, the weather, and the code-mixing are all local data."
+      "label": "languages",
+      "text": "English, Malay, Mandarin, Bidayuh"
     }
   ]
 }
